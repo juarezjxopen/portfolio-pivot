@@ -1,7 +1,7 @@
 # OpenClaw Risk Engine & Telemetry Pipeline
 
 **Author:** Juan Juarez ([juanjuarez.org](https://juanjuarez.org))  
-**Focus:** Cloud Observability, Platform Reliability & Algorithmic Risk Telemetry
+**Focus:** Cloud Observability, Platform Reliability & Risk Recommendation Telemetry
 
 ---
 
@@ -9,7 +9,7 @@
 
 This repository presents the sanitized telemetry schema and automated policy evaluation engine behind Juan Juarez's defined-risk options trading architecture. Built using enterprise observability principles honed across 1,200+ AWS accounts and large-scale SaaS environments, the system treats **risk as a first-class telemetry metric**.
 
-Rather than relying on unmanaged premium collection or discretionary execution, all trades pass through a deterministic, 5-stage automated pipeline enforcing systematic guardrails before any order is staged or filled.
+Rather than relying on unmanaged premium collection or discretionary execution, all candidate structures pass through a deterministic, 5-stage evaluation pipeline that enforces systematic guardrails before any recommendation is surfaced for human review.
 
 ---
 
@@ -25,7 +25,7 @@ Rather than relying on unmanaged premium collection or discretionary execution, 
 [ 3. OpenClaw Policy ]      Deterministic guardrail evaluator (10-16 DTE, 0.15-0.20 Δ, ≥15% Credit/Width)
          │                  + 1.5x expected move adverse stress simulation
          ▼
-[ 4. Broker Order Staging]  Conditional limit order creation with slippage caps & dynamic TP/SL bounds
+[ 4. Recommendation Packet ] Suggested limit-price, slippage, and TP/SL review levels for a human decision
          │
          ▼
 [ 5. Telemetry & Schema ]   MySQL/MariaDB historical telemetry, mark-to-market drift & post-mortems
@@ -50,10 +50,11 @@ Rather than relying on unmanaged premium collection or discretionary execution, 
 
 ```
 ├── schema.sql           # MySQL 8.0+ production DDL: snapshots, macro gates, candidate spreads,
-│                        # policy evaluations, order staging, live telemetry, and post-mortems.
+│                        # policy evaluations, recommendation packaging, live telemetry, and post-mortems.
 ├── risk_evaluator.py    # Python policy engine enforcing DTE, delta, credit ratio, macro blackouts,
 │                        # and simulated adverse stress loss.
 ├── test_evaluator.py    # Unit tests validating each guardrail constraint.
+├── examples/            # Public-safe recommendation scanners and illustrative JSON reports.
 └── README.md            # Architecture documentation and risk-control methodology.
 ```
 
@@ -118,4 +119,4 @@ GROUP BY p.guardrail_efficacy, p.market_regime;
 ## License & Attribution
 
 Designed and open-sourced by **Juan Juarez** as a technical proof-of-work case study.  
-No proprietary trading alpha, execution broker API keys, or live account secrets are contained in this repository.
+No proprietary trading alpha, execution broker API keys, live account secrets, or autonomous order-submission code are contained in this repository.

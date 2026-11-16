@@ -13,7 +13,7 @@ Demonstrates the core evaluation logic for options credit spreads & iron condors
    - Maximum bid/ask slippage
 4. Simulates adverse stress moves (1.5x expected move).
 5. Generates deterministic APPROVED / REJECTED audit records.
-6. Stages broker limit orders with dynamic 50% take-profit and 2x credit stop boundaries.
+6. Builds a reviewable recommendation packet with dynamic 50% take-profit and 2x credit review boundaries.
 """
 
 from __future__ import annotations
@@ -233,7 +233,7 @@ class OpenClawRiskPolicyEvaluator:
         contracts: int = 50,
     ) -> StagedLimitOrder:
         """
-        Creates a staged conditional limit order for approved evaluations.
+        Creates a reviewable recommendation payload for approved evaluations.
         """
         if evaluation.verdict != EvaluationVerdict.APPROVED:
             raise ValueError(f"Cannot stage unapproved candidate: {evaluation.rejection_reasons}")

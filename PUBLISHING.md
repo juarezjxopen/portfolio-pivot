@@ -34,11 +34,14 @@ In GitHub:
 
 Then the site will publish with:
 - `/` → `index.html`
-- `/risk-engine.html` → risk-engine case study
+- `/risk-engine/` → risk-engine case study
 
-## 4) Optional: clean URLs later
+## 4) URL structure
 
-If you want `/risk-engine/` instead of `/risk-engine.html`, we can restructure the static site before publishing.
+This repo already supports the cleaner path:
+
+- `/risk-engine/` → primary case-study page
+- `/risk-engine.html` → compatibility redirect
 
 ## 5) Before announcing it publicly
 

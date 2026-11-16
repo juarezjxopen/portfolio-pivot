@@ -5,7 +5,8 @@ Public portfolio repo for Juan Juarez.
 ## What is in this repo
 
 - `index.html` — main portfolio landing page
-- `risk-engine.html` — risk-engine case study page
+- `risk-engine/` — styled risk-engine case study page and downloadable code bundle
+- `risk-engine.html` — compatibility redirect to `risk-engine/`
 - `openclaw.jpg` — portfolio image asset
 - `risk-engine-portfolio/` — sanitized Python + SQL proof-of-work showing a deterministic options risk policy evaluator and telemetry schema
 
@@ -37,7 +38,7 @@ python3 -m http.server 8080
 
 Then open:
 - <http://localhost:8080/>
-- <http://localhost:8080/risk-engine.html>
+- <http://localhost:8080/risk-engine/>
 
 ### Run the risk-engine test suite
 
@@ -66,4 +67,4 @@ Then create a new public GitHub repo and push it.
 ## Notes
 
 - The static site is flat on purpose so it can be published easily with GitHub Pages, nginx, S3 static hosting, or Netlify.
-- If you later want a live repo link on `risk-engine.html`, add the final GitHub URL after the repo is created.
+- If you later want a live repo link on the risk-engine page, add the final GitHub URL after the repo is created.
