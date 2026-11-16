@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Risk Engine Case Study | Juan Juarez</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --bg: #020617;
+      --card: rgba(15, 23, 42, 0.78);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --line: rgba(148, 163, 184, 0.2);
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #020617 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem 4rem;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .topbar a {
+      text-decoration: none;
+      padding: 0.55rem 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+    header {
+      padding: 2rem 0 1.5rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(249, 115, 22, 0.25);
+      color: #fdba74;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2.3rem, 6vw, 4.4rem);
+      line-height: 1.02;
+      max-width: 10.5ch;
+    }
+    .lede {
+      max-width: 860px;
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 1.5rem;
+      box-shadow: 0 25px 60px rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(14px);
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    .metric {
+      padding: 1rem;
+      border-radius: 18px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .metric strong {
+      display: block;
+      font-size: 1.55rem;
+      margin-bottom: 0.15rem;
+      color: #fff;
+    }
+    .section {
+      margin-top: 1.25rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    .section h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.9rem;
+      align-items: stretch;
+    }
+    .stage {
+      position: relative;
+      padding: 1rem;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      min-height: 170px;
+    }
+    .stage .num {
+      display: inline-flex;
+      width: 2rem;
+      height: 2rem;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #fdba74;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+    .stage h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1rem;
+    }
+    .stage p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .guardrail-list, .repo-list, .comparison {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.8rem;
+    }
+    .guardrail-list li, .repo-list li, .comparison li {
+      padding: 0.9rem 1rem;
+      border-radius: 16px;
+      background: rgba(148, 163, 184, 0.07);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .label {
+      display: inline-flex;
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.55rem;
+      text-transform: uppercase;
+    }
+    .good { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(15, 23, 42, 0.65);
+    }
+    th, td {
+      padding: 0.95rem 0.9rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 0.95rem;
+    }
+    th {
+      color: #fff;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(148, 163, 184, 0.08);
+    }
+    tr:last-child td { border-bottom: 0; }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.85rem 1.15rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      box-shadow: 0 15px 30px rgba(249, 115, 22, 0.35);
+    }
+    .button.secondary {
+      border-color: var(--line);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text);
+    }
+    .note {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 1rem 0 2rem;
+    }
+    @media (max-width: 980px) {
+      .hero-grid, .grid-2, .pipeline { grid-template-columns: 1fr; }
+      h1 { max-width: none; }
+    }
+    @media (max-width: 640px) {
+      .metrics { grid-template-columns: 1fr; }
+      .shell { padding: 0 1rem 3rem; }
+      .card { padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <span>Juan Juarez · Technical Proof-of-Work</span>
+      <a href="/">← Back to main profile</a>
+    </div>
+
+    <header>
+      <span class="eyebrow">Risk Engine Case Study</span>
+      <h1>Systematic Guardrails for Defined-Risk Options Trading</h1>
+      <p class="lede">
+        This case study shows how I apply cloud observability, deterministic policy enforcement, and post-mortem discipline to a risk-managed options workflow. The emphasis is not proprietary alpha. It is engineering rigor: rule-based selection, controlled order staging, telemetry, and continuous learning.
+      </p>
+    </header>
+
+    <div class="hero-grid">
+      <section class="card">
+        <h2>What hiring managers can inspect</h2>
+        <div class="metrics">
+          <div class="metric">
+            <strong>5-stage</strong>
+            <span>Pipeline from chain ingestion to post-trade lessons learned</span>
+          </div>
+          <div class="metric">
+            <strong>6 guardrails</strong>
+            <span>DTE, delta, credit ratio, macro filter, TP/SL, and single-side defense</span>
+          </div>
+          <div class="metric">
+            <strong>MySQL schema</strong>
+            <span>Telemetry-first data model for snapshots, evaluations, orders, and post-mortems</span>
+          </div>
+          <div class="metric">
+            <strong>Sanitized code</strong>
+            <span>Mock policy evaluator that proves architecture and coding depth without exposing secrets</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2>Portfolio thesis</h2>
+        <p>
+          The real proof-of-work here is transferable: I treat financial risk controls the same way I treat production reliability controls.
+        </p>
+        <ul class="comparison">
+          <li>Observable inputs before action</li>
+          <li>Deterministic policy gates before execution</li>
+          <li>Tight blast-radius controls when volatility spikes</li>
+          <li>Post-mortems that improve the system, not just the story</li>
+        </ul>
+      </aside>
+    </div>
+
+    <section class="card section">
+      <div>
+        <h2>1. System Architecture Diagram</h2>
+        <div class="pipeline">
+          <article class="stage">
+            <div class="num">1</div>
+            <h3>Chain & Greeks Ingestion</h3>
+            <p>Collect options chains, delta, IV regime, expected move, and underlying spot snapshots from market-data feeds.</p>
+          </article>
+          <article class="stage">
+            <div class="num">2</div>
+            <h3>Macro Event Filter</h3>
+            <p>Block new trades during blackout windows around FOMC, CPI, jobs data, and other high-impact catalysts.</p>
+          </article>
+          <article class="stage">
+            <div class="num">3</div>
+            <h3>OpenClaw Policy Evaluator</h3>
+            <p>Apply deterministic guardrails for DTE, short delta, credit-to-width ratio, liquidity, and adverse stress simulation.</p>
+          </article>
+          <article class="stage">
+            <div class="num">4</div>
+            <h3>Broker Limit-Order Staging</h3>
+            <p>Only approved setups are staged, with slippage caps plus precomputed 50% take-profit and 2× credit stop boundaries.</p>
+          </article>
+          <article class="stage">
+            <div class="num">5</div>
+            <h3>Telemetry & Lessons Learned</h3>
+            <p>Persist snapshots, evaluations, fills, live mark-to-market drift, and post-mortem findings into a historical schema.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="card section">
+      <div>
+        <h2>2. Risk-Control Case Study</h2>
+        <p class="note">
+          This framework is designed to reduce avoidable tail-risk behavior that often appears in unmanaged short-premium trading during volatility spikes.
+        </p>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Control</th>
+            <th>Managed workflow</th>
+            <th>Unmanaged short premium</th>
+            <th>Behavior during volatility spikes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Entry timing</td>
+            <td>10–16 DTE target to avoid the steepest 0–5 DTE gamma cliff</td>
+            <td>Often chases the highest headline theta in near-expiration trades</td>
+            <td>More time to defend or exit before convexity accelerates</td>
+          </tr>
+          <tr>
+            <td>Strike placement</td>
+            <td>0.15–0.20 short delta seeks statistical buffer beyond routine noise</td>
+            <td>Frequently sells richer premium too close to spot</td>
+            <td>Fewer early tests when realized volatility expands suddenly</td>
+          </tr>
+          <tr>
+            <td>Reward-to-risk filter</td>
+            <td>Requires ≥15% credit-to-width ratio</td>
+            <td>May accept thin premium with poor asymmetry</td>
+            <td>Prevents risking wide spread width for trivial credit</td>
+          </tr>
+          <tr>
+            <td>Profit capture</td>
+            <td>50% take-profit harvests most of the decay before late-cycle reversals</td>
+            <td>Often waits for full expiration</td>
+            <td>Reduces time-in-trade and frees capital sooner</td>
+          </tr>
+          <tr>
+            <td>Loss containment</td>
+            <td>2× credit stop plus single-side reduction when one wing is stressed</td>
+            <td>Often freezes, averages down, or holds to max loss</td>
+            <td>Limits drawdown escalation and keeps loss behavior predictable</td>
+          </tr>
+          <tr>
+            <td>Event exposure</td>
+            <td>Macro blackout windows reject entries ahead of binary catalysts</td>
+            <td>Can remain exposed into CPI, FOMC, or jobs prints</td>
+            <td>Avoids a large class of gap-risk failures entirely</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="grid-2 section">
+      <section class="card">
+        <h2>Core systematic guardrails</h2>
+        <ul class="guardrail-list">
+          <li><span class="label good">10–16 DTE</span><strong>Gamma control.</strong> Keeps trades in a faster-theta window without relying on ultra-short-dated convexity.</li>
+          <li><span class="label good">0.15–0.20 Δ</span><strong>Strike discipline.</strong> Targets a buffer zone outside ordinary daily noise.</li>
+          <li><span class="label good">≥ 15% credit/width</span><strong>Risk-adjusted reward floor.</strong> Rejects low-premium, poor-asymmetry structures.</li>
+          <li><span class="label warn">50% take-profit</span><strong>Capital efficiency.</strong> Monetizes most premium decay before gamma and event risk grow.</li>
+          <li><span class="label bad">2× credit stop</span><strong>Loss containment.</strong> Caps behavioral drift and prevents small ideas from becoming large incidents.</li>
+          <li><span class="label warn">Single-side defense</span><strong>Asymmetric response.</strong> Trim or close the threatened wing while the safe side continues to decay.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>3. Sanitized code & schema repo</h2>
+        <ul class="repo-list">
+          <li><strong>schema.sql</strong><br>MySQL DDL covering market snapshots, macro catalyst windows, candidate spreads, policy evaluations, staged orders, trade telemetry, closures, and post-mortems.</li>
+          <li><strong>risk_evaluator.py</strong><br>Mocked OpenClaw policy engine that demonstrates evaluation flow, deterministic audit records, and limit-order staging logic.</li>
+          <li><strong>test_evaluator.py</strong><br>Unit tests for DTE, delta, credit ratio, macro blackout, and exit-boundary behavior.</li>
+          <li><strong>README.md</strong><br>Human-readable architecture overview for recruiters, interviewers, and engineering leaders.</li>
+        </ul>
+        <div class="cta-row">
+          <a class="button secondary" href="/">View main profile</a>
+        </div>
+        <p class="note">Public GitHub publication is the next step after a final sanitization pass removes any accidental environment-specific details.</p>
+      </section>
+    </div>
+
+    <section class="card section">
+      <div>
+        <h2>Why this matters beyond trading</h2>
+        <p>
+          This project demonstrates the same engineering instincts I bring to cloud platforms and operational leadership: design for observability, codify guardrails, reduce blast radius, and learn from every exception path.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      Built by Juan Juarez with OpenClaw · Case study prepared for technical interviews and engineering review
+    </footer>
+  </div>
+</body>
+</html>
