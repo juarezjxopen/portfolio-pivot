@@ -218,24 +218,27 @@ footer { border-top: 1px solid rgba(155,176,195,.18); color: var(--muted); paddi
       <div class="shell">
         <div class="section-head">
           <h2>Interoperability challenge: Gemini connector validation</h2>
-          <p>The architecture already worked for other clients. Gemini exposed a protocol-compliance edge case: its connector validation flow expected support for HTTP <code>HEAD</code> and compatible CORS negotiation before it would accept the remote MCP service as valid.</p>
+          <p>The architecture already worked across ChatGPT, Claude, and OpenClaw. Bringing Google Gemini into the federated memory plane exposed subtle protocol-compliance constraints: its connector validation flow expected support for HTTP <code>HEAD</code> and strict CORS method negotiation before accepting the remote MCP service as valid.</p>
+        </div>
+        <div class="disclaimer panel" style="margin-bottom:1.5rem; border-left:4px solid var(--blue);">
+          <strong>Engineering credits &amp; collaborative triage:</strong> Recognition to the cross-client integration testing process. When Gemini’s custom connector rejected the initial registration, systematic edge log analysis (isolating 401 discovery challenges, 405 method mismatches, and 415 payload negotiation) unlocked the precise, minimal patch required. Troubleshooting credits go to treating vendor differences as protocol specs to fulfill cleanly rather than system flaws to bypass.
         </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Observed behavior</th><th>What it meant</th><th>Engineering response</th></tr>
+              <tr><th>Observed behavior</th><th>Diagnostic meaning</th><th>Engineering response</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>401</strong> during discovery</td><td>Unauthenticated validation paths were hitting the endpoint.</td><td>Preserved authentication while keeping validation-compatible request handling.</td></tr>
-              <tr><td><strong>405</strong> on <code>HEAD</code></td><td>Gemini expected a method the service did not explicitly support.</td><td>Added a narrow HEAD response path rather than broadening the surface unnecessarily.</td></tr>
-              <tr><td><strong>415</strong> on POST</td><td>Transport/content negotiation differed from earlier clients.</td><td>Normalized the request handling path and retained existing auth checks.</td></tr>
-              <tr><td><strong>200 / 202</strong> after patch</td><td>Endpoint validation and acceptance succeeded.</td><td>Confirmed compatibility without re-architecting the backend or weakening controls.</td></tr>
+              <tr><td><strong>401</strong> during discovery</td><td>Unauthenticated discovery probes were hitting the endpoint during client setup.</td><td>Preserved token/key authentication while structuring clean preflight error responses.</td></tr>
+              <tr><td><strong>405</strong> on <code>HEAD</code></td><td>Gemini expected a lightweight validation method the edge service did not explicitly route.</td><td>Added a narrow, non-mutating HEAD response path rather than broadening the attack surface.</td></tr>
+              <tr><td><strong>415</strong> on POST</td><td>Transport and content negotiation differed from earlier desktop clients.</td><td>Normalized headers and maintained strict JSON/SSE media type handling.</td></tr>
+              <tr><td><strong>200 / 202</strong> after patch</td><td>Endpoint validation succeeded; connector accepted and registered in Gemini.</td><td>Confirmed cross-vendor compatibility without weakening backend controls or schema.</td></tr>
             </tbody>
           </table>
         </div>
         <div class="code-grid" style="margin-top:1rem;">
           <article class="code-card panel">
-            <header><h3>Compatibility patch shape</h3><span>Protocol-specific, narrowly scoped</span></header>
+            <header><h3>Compatibility patch shape</h3><span>Scoped protocol conformance</span></header>
             <pre>// Support HEAD requests for endpoint validation
 if (request.method === "HEAD") {
   return new Response(null, {
@@ -245,11 +248,11 @@ if (request.method === "HEAD") {
 }</pre>
           </article>
           <article class="code-card panel">
-            <header><h3>Engineering principle</h3><span>Preserve security while widening compatibility</span></header>
-            <pre>Do not remove authentication.
-Do not widen write access.
-Do not change storage schema.
-Patch only the protocol edge that blocks a legitimate client.</pre>
+            <header><h3>Engineering principle</h3><span>Compatibility without compromise</span></header>
+            <pre>Do not disable authentication.
+Do not broaden write permissions.
+Do not bypass CORS security headers.
+Patch only the exact protocol edge that unblocks the client.</pre>
           </article>
         </div>
       </div>
