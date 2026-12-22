@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /trading/
+Disallow: /statusreport/
+Disallow: /tools/
+Disallow: /tickets/
+Disallow: /aisera/
+Disallow: /mu-dashboard/
+Disallow: /stats/
+Allow: /
