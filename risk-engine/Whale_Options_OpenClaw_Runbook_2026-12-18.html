@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whale Options · Deployment Runbook</title>
+<style>
+:root{color-scheme:light;--ink:#182329;--muted:#58686f;--accent:#0c776e;--dark:#103b3e;--line:#dce4e3;--paper:#fff;--bg:#f4f7f6;--code:#15242b}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:#09534d}header{background:var(--dark);color:#fff;padding:54px 24px 46px}header .inner{max-width:1140px;margin:auto}header h1{font-size:clamp(30px,4.7vw,52px);font-weight:730;letter-spacing:-.04em;line-height:1.08;margin:12px 0 16px;max-width:850px}header p{color:#d3e8e5;max-width:800px;margin:0 0 22px;font-size:18px}header .eyebrow{color:#b6dfd9}header .meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:#d3e8e5}
+.wrap{display:grid;grid-template-columns:245px minmax(0,1fr);max-width:1190px;margin:auto;gap:28px;padding:30px 24px 58px}nav{align-self:start;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding:12px 8px 16px 0}nav a{display:block;padding:7px 10px;font-size:14px;color:var(--muted);text-decoration:none;border-left:2px solid var(--line)}nav a:hover{color:var(--accent);border-color:var(--accent);background:#e9f1ef}nav .eyebrow{margin:0 10px 9px}main{min-width:0}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:29px 31px;margin-bottom:20px;scroll-margin-top:14px}h2{font-size:27px;letter-spacing:-.025em;line-height:1.22;margin:6px 0 12px}h3{font-size:19px;line-height:1.3;margin:26px 0 9px}h4{margin:18px 0 5px;font-size:16px}p{margin:9px 0 13px}.lead{font-size:16px;color:var(--muted);margin-bottom:22px}.eyebrow{font-size:11px;font-weight:750;letter-spacing:.13em;color:var(--accent)}ul,ol{padding-left:23px;margin:8px 0 15px}li{margin:5px 0}strong{font-weight:700}code{font:0.88em ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}p code,li code,td code{background:#edf2f1;padding:2px 5px;border-radius:4px}.codebox{margin:12px 0 18px;border-radius:9px;overflow:hidden;background:var(--code);color:#e7f1ef}.codehead{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#23383f;color:#c5d8d6;font-size:12px;letter-spacing:.025em}.copy{border:1px solid #5c777a;border-radius:5px;background:transparent;color:#e4f4f1;padding:4px 9px;font:inherit;cursor:pointer}.copy:hover,.copy:focus{background:#36595b}.codebox pre{margin:0;overflow-x:auto;padding:15px 17px;line-height:1.54;tab-size:4;white-space:pre}.codebox pre code{font-size:13px;overflow-wrap:normal}.tablewrap{overflow-x:auto;margin:14px 0 19px}table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;letter-spacing:.04em;color:var(--muted);background:#f1f6f5;text-align:left}td,th{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:600}.status{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:750;letter-spacing:.03em;white-space:nowrap}.ok{background:#dbf0e6;color:#18583a}.test{background:#f8e9ce;color:#835412}.hold{background:#e9edf1;color:#4d5a65}.callout{border-left:4px solid var(--accent);background:#edf7f4;border-radius:0 7px 7px 0;padding:13px 16px;margin:17px 0}.callout.warn{border-color:#bc8427;background:#fff6e4}.callout p:last-child{margin-bottom:0}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}.card{border:1px solid var(--line);padding:17px;border-radius:9px;background:#fcfdfd}.card b{display:block;font-size:21px;line-height:1.25;margin:3px 0}.card small{color:var(--muted)}.diagram{display:grid;gap:10px;margin:18px 0}.node{border:1px solid #c9ddda;background:#f2f8f7;border-radius:8px;text-align:center;padding:13px 10px}.node strong{display:block}.node small{color:var(--muted)}.arrow{text-align:center;color:var(--accent);font-weight:bold;line-height:1}.branches{display:grid;grid-template-columns:1fr 1fr;gap:12px}.foot{color:var(--muted);font-size:13px;margin:12px 0}details{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:13px 15px}summary{font-weight:650;cursor:pointer}details .codebox{margin-bottom:0}.checklist{list-style:none;padding-left:0}.checklist li{display:flex;gap:9px;align-items:flex-start;padding:6px 0}.checklist input{accent-color:var(--accent);margin-top:6px}.print{border:1px solid #a4c9c6;border-radius:6px;padding:7px 12px;color:white;background:transparent;cursor:pointer;font:inherit;font-size:13px;margin-top:18px}footer{color:var(--muted);font-size:13px;padding:8px 4px}
+@media(max-width:800px){.wrap{display:block;padding:16px 12px}nav{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;margin:0 0 15px;padding:10px;background:white;border-radius:8px}nav .eyebrow{grid-column:1/-1}section{padding:22px 17px}.cards{grid-template-columns:1fr}.branches{gap:7px}header{padding:35px 18px}.codebox pre{padding:12px}.codebox pre code{font-size:12px}}
+@media print{@page{margin:14mm}body{background:white;font-size:10.5pt}header{background:white;color:#111;padding:0 0 15px}header p,header .eyebrow,header .meta{color:#424b4b}header h1{font-size:28pt}.wrap{display:block;padding:0;max-width:none}nav,.copy,.print{display:none}section{border:0;border-radius:0;padding:0;margin:20px 0;break-inside:auto}h2,h3{break-after:avoid}.codebox{background:white;color:#111;border:1px solid #bbb;break-inside:auto}.codehead{background:#eee;color:#333}.codebox pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}.codebox pre code{font-size:8pt}tr,.card,.node,.callout{break-inside:avoid}.tablewrap{overflow:visible}.eyebrow{color:#444}a{color:#111}footer{border-top:1px solid #aaa}}
+</style></head><body>
+<header><div class="inner"><a href="/tools/" style="color:#7dd3fc;text-decoration:none;font-weight:600;font-size:14px;display:inline-block;margin-bottom:12px;">← Back to Tools Hub</a><div class="eyebrow">TRADING INFRASTRUCTURE · OPERATIONS RUNBOOK</div>
+<h1>Whale Options Deployment Runbook</h1><p>Installation, Tastytrade scanner integration, local MCP service and OpenClaw validation — with a controlled path to real QQQ options data.</p>
+<div class="meta"><span>Role: Platform &amp; Automation Engineering</span><span>Environment: macOS</span><span>Deployment record: Friday, December 18, 2026 (Pacific)</span><span>Revision 1.1 · Documentation update: December 21, 2026</span></div><button class="print" onclick="window.print()">Print / Save as PDF</button></div></header>
+<div class="wrap"><nav aria-label="Contents"><div class="eyebrow">CONTENTS</div>
+<a href="#overview">01 · Deployment summary</a><a href="#install">02 · Install &amp; build</a><a href="#demo">03 · Synthetic engine</a><a href="#qqq-synthetic">03A · Optional synthetic QQQ</a><a href="#launch">04 · Engine LaunchAgent</a><a href="#scanner">05 · Scanner integration</a><a href="#mcp">06 · MCP LaunchAgent</a><a href="#openclaw">07 · OpenClaw registration</a><a href="#evidence">08 · Validation record</a><a href="#operations">09 · Operations &amp; recovery</a><a href="#quality">10 · Data governance</a><a href="#monday">11 · Monday QQQ test</a><a href="#appendix">12 · Source &amp; references</a>
+</nav><main>
+<section id="overview"><div class="eyebrow">SECTION 01</div><h2>Deployment summary</h2>
+<p class="lead">The December 18 record describes a working local, read-only options-flow research stack. That success was infrastructure and integration validation, not validation of a live options tape. The December 21 addition documents an <a href="#qqq-synthetic">optional synthetic QQQ procedure</a>; publishing it did not execute any feed edits, builds or service restarts.</p>
+<div class="cards"><div class="card"><span class="status ok">VERIFIED</span><b>Engine + API</b><small>Verified on Dec 18 via user LaunchAgent, SPY synthetic feed.</small></div><div class="card"><span class="status ok">VERIFIED</span><b>13 MCP tools</b><small>OpenClaw probe passed; agent returned Whale data.</small></div><div class="card"><span class="status ok">VERIFIED</span><b>Scanner context</b><small>SPY scan completed with demo flow appended; no order changes.</small></div><div class="card"><span class="status test">PENDING</span><b>QQQ live feed</b><small>Monday’s Tastytrade TimeAndSale diagnostic is the next gate.</small></div></div>
+<div class="callout warn"><strong>Critical distinction:</strong> the December 18 engine ran synthetic SPY, not Tastytrade or any live market feed. Optional synthetic QQQ is also simulated. The recorded SPY spot near $644 and all simulated transactions are test data, never for real trading.</div>
+<div class="tablewrap"><table><thead><tr><th>Component</th><th>State on Dec 18</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Whale Options build</td><td><span class="status ok">Verified</span></td><td>Node CLI, API/dashboard and MCP packages built.</td></tr>
+<tr><td>Whale synthetic SPY</td><td><span class="status ok">Verified</span></td><td>REST series returned; background job running.</td></tr>
+<tr><td>Synthetic QQQ</td><td><span class="status hold">Unavailable on Dec 18</span></td><td>At that time, the universe filter returned <code>no underlyings match the filter</code>. See the <a href="#qqq-synthetic">optional synthetic QQQ procedure</a>; a successful build and verified ingestion are still required.</td></tr>
+<tr><td>Tastytrade scanner</td><td><span class="status ok">Verified</span></td><td>SPY scanner and contextual flow output ran; strict quote checks rejected all candidates.</td></tr>
+<tr><td>Real-time Tastytrade adapter</td><td><span class="status test">Pending</span></td><td>No adapter built; off-hours streaming test inconclusive.</td></tr>
+<tr><td>OpenClaw</td><td><span class="status ok">Verified</span></td><td>13 whitelisted Whale tools; end-to-end results.</td></tr>
+<tr><td>Direct ChatGPT MCP connection</td><td><span class="status hold">Deferred</span></td><td>OpenClaw connected first; no ChatGPT tunnel/connector deployed today.</td></tr>
+</tbody></table></div><p class="foot">Status is historical, based on recorded console and OpenClaw output; this document does not independently inspect the host or assert that either job is still running.</p>
+</section>
+<section id="install"><div class="eyebrow">SECTION 02</div><h2>Install and build Whale Options</h2>
+<p class="lead">The following records the successful setup sequence. Run clone only on a fresh installation; do not overwrite the existing checkout.</p>
+<div class="codebox"><div class="codehead"><span>Prerequisite checks</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">uname -m
+brew --version
+git --version
+node --version
+pnpm --version
+/opt/homebrew/bin/python --version
+openclaw --version</code></pre></div>
+<div class="codebox"><div class="codehead"><span>Install and build (fresh clone only)</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">mkdir -p ~/Trading
+cd ~/Trading
+git clone https://github.com/LuxAlgo/whale-options.git
+cd whale-options
+pnpm install
+pnpm build
+mkdir -p data logs</code></pre></div>
+<div class="codebox"><div class="codehead"><span>Confirm built entry points and record installed revision</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">cd ~/Trading/whale-options
+git rev-parse HEAD
+ls -l packages/cli/dist/index.js packages/mcp/dist/index.js
+/opt/homebrew/bin/python -c &#x27;from importlib.metadata import version; print(version(&quot;tastytrade&quot;))&#x27;</code></pre></div>
+<p>The actual Git commit was not included in the supplied output. Record it with the command above before upgrading or reproducing the setup. The build succeeded today; no reinstall is needed on the working Mac.</p>
+</section>
+<section id="demo"><div class="eyebrow">SECTION 03</div><h2>Configure and test the synthetic engine</h2>
+<p>On December 18, the installed synthetic universe supported SPY, NVDA, TSLA, AAPL and AMD; QQQ failed the filter. The SPY-only configuration below records that original baseline. For optional synthetic QQQ, follow <a href="#qqq-synthetic">Section 03A</a> and preserve both SPY and QQQ in the existing demo config. Do not overwrite a two-symbol config with this historical SPY-only example.</p>
+<div class="codebox"><div class="codehead"><span>whale.demo.json — historical Dec 18 SPY-only baseline</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">cd ~/Trading/whale-options
+cat &gt; whale.demo.json &lt;&lt;&#x27;EOF&#x27;
+{
+  &quot;feed&quot;: {
+    &quot;id&quot;: &quot;synthetic&quot;
+  },
+  &quot;universe&quot;: {
+    &quot;underlyings&quot;: [&quot;SPY&quot;]
+  }
+}
+EOF</code></pre></div>
+<div class="codebox"><div class="codehead"><span>Initial foreground smoke test — do not run alongside the agent</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">node packages/cli/dist/index.js run \
+  --config whale.demo.json \
+  --db data/synthetic-spy.db</code></pre></div>
+<p>Leave this foreground command running in its terminal while testing from a second terminal. The initial smoke-test database is different from the later persistent LaunchAgent database. Stop the foreground process with Ctrl+C before starting the persistent agent.</p>
+<div class="codebox"><div class="codehead"><span>REST response</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">curl -fsS http://127.0.0.1:8787/api/flow/SPY/series \
+  | /opt/homebrew/bin/python -m json.tool</code></pre></div>
+<div class="codebox"><div class="codehead"><span>Count flow buckets</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">curl -fsS http://127.0.0.1:8787/api/flow/SPY/series \
+  | /opt/homebrew/bin/python -c \
+  &#x27;import json,sys; print(&quot;Buckets:&quot;, len(json.load(sys.stdin)[&quot;series&quot;][&quot;buckets&quot;]))&#x27;</code></pre></div>
+<p>Expected top-level envelope: <code>{"series": {...}}</code> with the underlying, session date, bucket duration, buckets, totals and data-quality notes. The successful first response showed 36 prints in one SPY minute bucket. Let the demo accumulate several buckets before testing a 15-minute summary.</p><div class="callout warn"><strong>Observed failure:</strong> <code>curl: (7) Failed to connect</code> followed by Python <code>JSONDecodeError</code> meant the engine was not listening; Python received no JSON. Start/check the engine first. The JSON exception alone was not an API schema error.</div>
+</section>
+<section id="qqq-synthetic"><div class="eyebrow">SECTION 03A · OPTIONAL PROCEDURE</div><h2>Add QQQ to the synthetic demo feed</h2>
+<p class="lead">Documentation added December 21, 2026. This optional local Mac procedure extends the simulator; it does not install a live market-data feed.</p>
+<div class="callout warn"><strong>SIMULATED TRANSACTIONS — NEVER FOR REAL TRADING.</strong><p>All QQQ/SPY transactions produced by this synthetic feed are simulated, not exchange prints or trading signals. The iron-condor Tastytrade scanner independently obtains its market data, including quotes and Greeks; Whale demo flow is optional context only and must not override the scanner’s freshness, qualification or risk checks.</p></div>
+<div class="callout"><strong>Documentation only — not an execution record.</strong><p>Publishing this update has not edited the feed or config, run a build, restarted services, or verified new QQQ ingestion. The commands below are for a deliberate future local run. Even if QQQ already exists in source, a successful build and ingestion verification are required before calling the demo operational. The live Tastytrade adapter remains unimplemented.</p></div>
+<h3>Prerequisites: preserve the existing demo configuration</h3>
+<ul><li>Use the existing checkout at <code>~/Trading/whale-options</code> and the already configured user LaunchAgents. The scanner and <code>whale_flow.py</code> are in that same directory in this runbook.</li>
+<li>Inspect the existing <code>whale.demo.json</code> and the engine LaunchAgent’s arguments. The loaded job must use that demo config, <code>feed.id</code> must remain <code>synthetic</code>, and <code>universe.underlyings</code> must include <strong>both SPY and QQQ</strong>. If QQQ is absent, merge it into the existing array before restarting; preserve other settings. Do not replace the whole config with the historical SPY-only example in Section 03.</li>
+<li>The relevant config values are <code>"feed": {"id": "synthetic"}</code> and <code>"universe": {"underlyings": ["SPY", "QQQ"]}</code>. An entry in the universe filters the feed; it does not itself create a QQQ definition. Both the source definition and the configured universe are needed.</li>
+<li>Retain the existing demo database shared by engine and MCP, <code>data/synthetic-spy-launchagent.db</code>. Its historical SPY filename does not restrict it to SPY. Keep it separate from any future live database; do not change service or database configuration as part of publishing this page.</li></ul>
+<h3>1 · Back up the synthetic source</h3>
+<p>Run in a local Mac terminal. <code>cp -n</code> preserves an existing backup instead of overwriting it; check that any existing backup is the recovery version you intend to keep.</p>
+<div class="codebox" id="qqq-synthetic-step1"><div class="codehead"><span>Local Mac only · enter the project and preserve a source backup</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">cd ~/Trading/whale-options
+cp -n packages/core/src/feeds/synthetic.ts packages/core/src/feeds/synthetic.ts.bak</code></pre></div>
+<h3>2 · Add the QQQ definition once</h3>
+<p>Copy the complete heredoc, including the final <code>PY</code> line. It skips the edit if QQQ already exists and refuses to write if the expected NVDA anchor is absent or not unique. “QQQ already exists” confirms presence only, not its parameter values or the running build.</p>
+<div class="codebox" id="qqq-synthetic-step2"><div class="codehead"><span>Local Mac only · guarded, repeatable source edit</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">/opt/homebrew/bin/python - &lt;&lt;&#x27;PY&#x27;
+from pathlib import Path
+
+path = Path(&#x27;packages/core/src/feeds/synthetic.ts&#x27;)
+source = path.read_text()
+anchor = &#x27;{ symbol: &quot;NVDA&quot;, spot: 190, vol: 0.45, liquidity: 1.0 },&#x27;
+qqq = &#x27;{ symbol: &quot;QQQ&quot;, spot: 678, vol: 0.21, liquidity: 1.0 },&#x27;
+
+if &#x27;symbol: &quot;QQQ&quot;&#x27; in source:
+    print(&#x27;QQQ already exists.&#x27;)
+elif source.count(anchor) != 1:
+    raise SystemExit(&#x27;Expected NVDA definition not found uniquely. No changes made.&#x27;)
+else:
+    path.write_text(source.replace(anchor, anchor + &#x27;\n  &#x27; + qqq))
+    print(&#x27;QQQ successfully added.&#x27;)
+PY</code></pre></div>
+<div class="tablewrap"><table><thead><tr><th>Parameter</th><th>Illustrative demo value</th></tr></thead><tbody>
+<tr><td>Symbol</td><td>QQQ</td></tr><tr><td>Starting simulated price</td><td>$678</td></tr><tr><td>Volatility</td><td>21% (<code>vol: 0.21</code>)</td></tr><tr><td>Liquidity</td><td>1.0</td></tr>
+</tbody></table></div><p>These are fixed illustrative demo parameters, not current market data. $678 is a simulated starting point, not a price quote; the simulator’s subsequent prices can vary.</p>
+<h3>3 · Inspect the resulting symbol definitions</h3>
+<div class="codebox" id="qqq-synthetic-step3"><div class="codehead"><span>Local Mac only · source verification</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">grep -n &#x27;symbol:&#x27; packages/core/src/feeds/synthetic.ts | head -15</code></pre></div>
+<p>Confirm QQQ is listed once with the intended parameters and that SPY remains present. This is source inspection, not proof that the running engine has loaded it.</p>
+<h3>4 · Build successfully before continuing</h3>
+<div class="codebox" id="qqq-synthetic-step4"><div class="codehead"><span>Local Mac only · build from ~/Trading/whale-options</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">pnpm build</code></pre></div>
+<p><strong>Require a successful exit with no build errors.</strong> Stop here if the build fails; do not restart into an unverified build or treat the source edit as a completed installation.</p>
+<h3>5 · Restart the two existing user services</h3>
+<p>Only after the build succeeds and the existing demo config includes SPY and QQQ, run both commands as the logged-in Mac user, without sudo. <strong><code>-k</code> actually terminates and restarts an already-running service</strong>; it is not merely a status check. Expect a brief interruption to engine ingestion and MCP access. If either command fails, stop and diagnose before claiming success.</p>
+<div class="codebox" id="qqq-synthetic-step5"><div class="codehead"><span>Local Mac only · deliberate engine and MCP restarts</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">launchctl kickstart -k gui/$(id -u)/com.local.whale-options
+launchctl kickstart -k gui/$(id -u)/com.local.whale-options-mcp</code></pre></div>
+<h3>6 · Verify startup and QQQ ingestion</h3>
+<div class="codebox" id="qqq-synthetic-step6-log"><div class="codehead"><span>Local Mac only · inspect recent engine startup logs</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">tail -30 ~/Trading/whale-options/logs/whale.stdout.log</code></pre></div>
+<p>Expected startup text is <code>feed=synthetic universe=SPY,QQQ</code> (the symbol order can differ). The inspected CLI writes this banner to standard error, so with the separate log paths in this runbook it is normally in <code>whale.stderr.log</code>, not stdout. Inspect that log too:</p>
+<div class="codebox" id="qqq-synthetic-step6-stderr"><div class="codehead"><span>Local Mac only · startup banner is written to stderr</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">tail -30 ~/Trading/whale-options/logs/whale.stderr.log</code></pre></div>
+<p>Find the new startup record from this restart and check for errors. An older matching line or a universe label alone does not prove current QQQ ingestion. Check timestamps in the subsequent flow data.</p>
+<p>Wait <strong>2–3 minutes</strong> for completed buckets, then run the helper from the scanner directory:</p>
+<div class="codebox" id="qqq-synthetic-step6-helper"><div class="codehead"><span>Local Mac only · run whale_flow.py from the scanner directory</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">cd ~/Trading/whale-options
+/opt/homebrew/bin/python whale_flow.py QQQ --mode demo</code></pre></div>
+<p>Confirm QQQ demo context returns populated completed buckets and that the QQQ API series below shows newly accumulating data. Two or three minutes is only a startup smoke test, not full 15-minute coverage. If data is absent, stale, or partial, report that limitation; do not treat missing data as zero flow. Keep <code>--mode demo</code> while this engine uses the synthetic feed.</p>
+<h3>7 · Open the local dashboard and both flow series</h3>
+<ul><li><a href="http://127.0.0.1:8787/">Whale dashboard — local Mac only</a></li>
+<li><a href="http://127.0.0.1:8787/api/flow/QQQ/series">QQQ flow JSON — local Mac only</a></li>
+<li><a href="http://127.0.0.1:8787/api/flow/SPY/series">SPY flow JSON — local Mac only</a></li></ul>
+<p>These loopback links work only in a browser on the Mac running Whale Options, not on the public website server or another device. Refresh with <strong>Command+Shift+R</strong> to bypass cached page content. Confirm both series remain available and advance; a dashboard loading by itself is not an ingestion check.</p>
+<p class="foot">Completion gate: successful build, successful deliberate restarts, new synthetic startup record, and verified QQQ plus SPY flow. None of these installation checks was executed by this documentation update. Real Tastytrade ingestion remains a separate future adapter milestone in <a href="#monday">Section 11</a>.</p>
+</section>
+<section id="launch"><div class="eyebrow">SECTION 04</div><h2>Run the engine with launchctl</h2>
+<p class="lead">A user LaunchAgent keeps the service independent of a Terminal window. Use the user domain, not sudo.</p>
+<p>The verified running agent was <code>com.local.whale-options</code>. The following is a restoration template reconstructed from the recorded command, working directory, log destinations and reported startup settings. If the current plist is already working, do not overwrite it; inspect it with <code>plutil -p</code>.</p>
+<div class="codebox"><div class="codehead"><span>Restoration template — only if missing or deliberately rebuilding</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">mkdir -p ~/Library/LaunchAgents ~/Trading/whale-options/logs ~/Trading/whale-options/data
+cat &gt; ~/Library/LaunchAgents/com.local.whale-options.plist &lt;&lt;&#x27;PLIST&#x27;
+&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;
+&lt;plist version=&quot;1.0&quot;&gt;
+&lt;dict&gt;
+	&lt;key&gt;KeepAlive&lt;/key&gt;
+	&lt;false/&gt;
+	&lt;key&gt;Label&lt;/key&gt;
+	&lt;string&gt;com.local.whale-options&lt;/string&gt;
+	&lt;key&gt;ProgramArguments&lt;/key&gt;
+	&lt;array&gt;
+		&lt;string&gt;/opt/homebrew/bin/node&lt;/string&gt;
+		&lt;string&gt;/Users/<username>/Trading/whale-options/packages/cli/dist/index.js&lt;/string&gt;
+		&lt;string&gt;run&lt;/string&gt;
+		&lt;string&gt;--config&lt;/string&gt;
+		&lt;string&gt;whale.demo.json&lt;/string&gt;
+		&lt;string&gt;--db&lt;/string&gt;
+		&lt;string&gt;data/synthetic-spy-launchagent.db&lt;/string&gt;
+	&lt;/array&gt;
+	&lt;key&gt;RunAtLoad&lt;/key&gt;
+	&lt;false/&gt;
+	&lt;key&gt;StandardErrorPath&lt;/key&gt;
+	&lt;string&gt;/Users/<username>/Trading/whale-options/logs/whale.stderr.log&lt;/string&gt;
+	&lt;key&gt;StandardOutPath&lt;/key&gt;
+	&lt;string&gt;/Users/<username>/Trading/whale-options/logs/whale.stdout.log&lt;/string&gt;
+	&lt;key&gt;WorkingDirectory&lt;/key&gt;
+	&lt;string&gt;/Users/<username>/Trading/whale-options&lt;/string&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
+PLIST</code></pre></div>
+<div class="codebox"><div class="codehead"><span>Register, start and verify without sudo</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">plutil -lint ~/Library/LaunchAgents/com.local.whale-options.plist
+
+# Register once, if not already loaded:
+launchctl bootstrap gui/$(id -u) \
+  ~/Library/LaunchAgents/com.local.whale-options.plist
+
+# Start the loaded job:
+launchctl kickstart gui/$(id -u)/com.local.whale-options
+
+# Check status:
+launchctl print gui/$(id -u)/com.local.whale-options</code></pre></div>
+<p>Observed successful status: <code>state = running</code>, user domain <code>gui/$(id -u)</code>, active process ID, program <code>/opt/homebrew/bin/node</code>. <code>RunAtLoad=false</code> is intentional for the demo engine; start it when needed. <code>KeepAlive=false</code> allows it to stop without automatic restart.</p>
+<div class="codebox"><div class="codehead"><span>Health checks</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">curl -fsS http://127.0.0.1:8787/api/flow/SPY/series \
+  | /opt/homebrew/bin/python -m json.tool
+tail -n 40 ~/Trading/whale-options/logs/whale.stdout.log
+tail -n 40 ~/Trading/whale-options/logs/whale.stderr.log</code></pre></div>
+</section>
+<section id="scanner"><div class="eyebrow">SECTION 05</div><h2>Integrate with the Tastytrade scanner</h2>
+<p class="lead">The Python helper provides optional flow context only. Tastytrade remains the independent source of the scanner’s chain, quote and Greeks data.</p>
+<p>Keep the existing scanner and helper scripts in the project directory. The helper reads the engine’s REST endpoint on port 8787, not MCP on port 8788. It supports the REST wrapper, selects completed minute buckets and handles absent, partial or stale data. The live mode label is operator-supplied; it does not independently authenticate the upstream feed.</p>
+<div class="codebox"><div class="codehead"><span>Test the helper directly</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">cd ~/Trading/whale-options
+/opt/homebrew/bin/python whale_flow.py SPY \
+  --mode demo \
+  --minutes 15</code></pre></div>
+<p>Observed output included signed call/put premiums, net premium, directional delta, coverage and detailed feed notes. One run reported 13/15 completed buckets. These are simulated data only.</p><h3>Scanner modification</h3><p>Add the option to the scanner’s existing argument parser. The following is the integration pattern used today; merge into your scanner rather than replacing the whole scanner.</p>
+<div class="codebox"><div class="codehead"><span>CLI flag — use the existing parser variable</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">parser.add_argument(
+    &quot;--whale-flow&quot;,
+    choices=(&quot;off&quot;, &quot;demo&quot;, &quot;live&quot;),
+    default=&quot;off&quot;,
+    help=&quot;Optional Whale Options flow context (read-only)&quot;
+)</code></pre></div>
+<p>Within <code>async def main(args)</code>, in the per-symbol execution path after candidate output, before the enclosing exception boundary, append the context. <code>base</code> is the current underlying symbol in today’s integration. Ensure <code>asyncio</code> is imported and retain the scanner’s existing exception/return semantics.</p>
+<div class="codebox"><div class="codehead"><span>Context hook (illustrative merge, not a full scanner replacement)</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">if args.whale_flow != &quot;off&quot;:
+    try:
+        from whale_flow import print_flow_context
+        await asyncio.to_thread(
+            print_flow_context, base, args.whale_flow, 15
+        )
+    except Exception as exc:
+        print(f&quot;Whale flow context unavailable: {type(exc).__name__}&quot;)</code></pre></div>
+<div class="codebox"><div class="codehead"><span>Verified end-to-end SPY scanner command</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">/opt/homebrew/bin/python iron_condor_scanner.py --help | grep whale
+
+/opt/homebrew/bin/python iron_condor_scanner.py \
+  --symbol SPY \
+  --account-size 500000 \
+  --trade-risk-pct 1 \
+  --combined-risk-pct 3 \
+  --batch-size 32 \
+  --greeks-timeout 15 \
+  --whale-flow demo</code></pre></div>
+<div class="tablewrap"><table><thead><tr><th>Scanner validation</th><th>Observed result</th></tr></thead><tbody><tr><td>Expiries checked</td><td>Dec 28–31, 2026</td></tr><tr><td>Greeks returned</td><td>1,608 / 1,608</td></tr><tr><td>Selected quotes returned</td><td>129 / 129 (timestamps missing)</td></tr><tr><td>Candidates evaluated</td><td>11,975</td></tr><tr><td>Qualified candidates</td><td>0; all failed freshness plus other overlapping filters</td></tr><tr><td>Whale context</td><td>Printed successfully after scan; 13/15 buckets</td></tr></tbody></table></div>
+<div class="callout"><strong>Safety behavior:</strong> the scanner did not find any rule-qualified condors, which was appropriate for the after-hours data. Do not use <code>--allow-unverified-quotes</code> as a live execution workaround. Flow is an annotation only; it must not override delta, credit, spread, liquidity, risk limits, or fresh combination quote requirements.</div>
+<p>Use <code>--whale-flow off</code> to disable the integration. Do not select <code>live</code> while the engine is using the synthetic database. The current helper source is included in Section 12 for recovery.</p>
+</section>
+<section id="mcp"><div class="eyebrow">SECTION 06</div><h2>Install and run the Whale Options MCP server</h2>
+<p class="lead">The server reads the same demo database but listens on its own loopback endpoint. No second market-data feed is started.</p>
+<div class="codebox"><div class="codehead"><span>Foreground MCP smoke test — do not duplicate a running agent</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">cd ~/Trading/whale-options
+/opt/homebrew/bin/node packages/mcp/dist/index.js \
+  --db data/synthetic-spy-launchagent.db \
+  --http 8788 \
+  --host 127.0.0.1</code></pre></div>
+<div class="codebox"><div class="codehead"><span>List tools through JSON-RPC</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">curl -fsS http://127.0.0.1:8788/mcp \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -H &#x27;Accept: application/json, text/event-stream&#x27; \
+  -d &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/list&quot;,&quot;params&quot;:{}}&#x27;</code></pre></div>
+<p>The MCP endpoint may respond with JSON or an SSE-formatted response. Use the OpenClaw probe as the primary integration check. Stop the foreground MCP process before starting the service.</p><h3>Persistent MCP LaunchAgent</h3><p>Restoration template for the second user LaunchAgent, matching the recorded paths and arguments. Inspect the installed plist first; no need to recreate it while it is running.</p>
+<div class="codebox"><div class="codehead"><span>Restoration template — MCP plist</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">mkdir -p ~/Library/LaunchAgents ~/Trading/whale-options/logs ~/Trading/whale-options/data
+cat &gt; ~/Library/LaunchAgents/com.local.whale-options-mcp.plist &lt;&lt;&#x27;PLIST&#x27;
+&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;
+&lt;plist version=&quot;1.0&quot;&gt;
+&lt;dict&gt;
+	&lt;key&gt;KeepAlive&lt;/key&gt;
+	&lt;false/&gt;
+	&lt;key&gt;Label&lt;/key&gt;
+	&lt;string&gt;com.local.whale-options-mcp&lt;/string&gt;
+	&lt;key&gt;ProgramArguments&lt;/key&gt;
+	&lt;array&gt;
+		&lt;string&gt;/opt/homebrew/bin/node&lt;/string&gt;
+		&lt;string&gt;/Users/<username>/Trading/whale-options/packages/mcp/dist/index.js&lt;/string&gt;
+		&lt;string&gt;--db&lt;/string&gt;
+		&lt;string&gt;data/synthetic-spy-launchagent.db&lt;/string&gt;
+		&lt;string&gt;--http&lt;/string&gt;
+		&lt;string&gt;8788&lt;/string&gt;
+		&lt;string&gt;--host&lt;/string&gt;
+		&lt;string&gt;127.0.0.1&lt;/string&gt;
+	&lt;/array&gt;
+	&lt;key&gt;RunAtLoad&lt;/key&gt;
+	&lt;true/&gt;
+	&lt;key&gt;StandardErrorPath&lt;/key&gt;
+	&lt;string&gt;/Users/<username>/Trading/whale-options/logs/mcp.stderr.log&lt;/string&gt;
+	&lt;key&gt;StandardOutPath&lt;/key&gt;
+	&lt;string&gt;/Users/<username>/Trading/whale-options/logs/mcp.stdout.log&lt;/string&gt;
+	&lt;key&gt;WorkingDirectory&lt;/key&gt;
+	&lt;string&gt;/Users/<username>/Trading/whale-options&lt;/string&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
+PLIST</code></pre></div>
+<div class="codebox"><div class="codehead"><span>Validate, register, start and check</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">plutil -lint ~/Library/LaunchAgents/com.local.whale-options-mcp.plist
+
+# Register once, if not already loaded:
+launchctl bootstrap gui/$(id -u) \
+  ~/Library/LaunchAgents/com.local.whale-options-mcp.plist
+
+# Start if needed (RunAtLoad=true normally starts at load):
+launchctl kickstart gui/$(id -u)/com.local.whale-options-mcp
+
+launchctl print gui/$(id -u)/com.local.whale-options-mcp \
+  | grep &#x27;state =&#x27;</code></pre></div>
+<p>Verified: <code>plutil -lint</code> returned OK; job state running/active. <code>RunAtLoad=true</code> is intended for the query service once loaded, with <code>KeepAlive=false</code>. The LaunchAgent operates in the user’s graphical login session, not as a system-wide daemon.</p><div class="callout warn"><strong>Security boundary:</strong> bind MCP to <code>127.0.0.1</code>. The direct endpoint is not authenticated in this setup; do not port-forward or expose it via an unauthenticated tunnel. Read-only selection is an OpenClaw client-side filter, not a guarantee that the raw server has no mutating tools.</div>
+</section>
+<section id="openclaw"><div class="eyebrow">SECTION 07</div><h2>Register Whale Options in OpenClaw</h2>
+<div class="codebox"><div class="codehead"><span>Confirm OpenClaw MCP CLI</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">openclaw --version
+openclaw mcp --help</code></pre></div>
+<p>OpenClaw 2026.8.2 provides a native MCP registry, including <code>add</code>, <code>probe</code>, <code>list</code>, <code>doctor</code>, <code>reload</code> and <code>tools</code>. Existing OpenBrain configuration is left intact. Run the add command only if the entry is not already configured.</p>
+<div class="codebox"><div class="codehead"><span>Register local MCP with explicit allowlist</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">openclaw mcp add whale-options-demo \
+  --url http://127.0.0.1:8788/mcp \
+  --transport streamable-http \
+  --include &#x27;whale_status,whale_recent,whale_top,whale_event,whale_flow_series,whale_gex,whale_gex_heatmap,whale_oi_deltas,whale_max_pain,whale_iv_rank,whale_net_flow,whale_audit,whale_bars&#x27;</code></pre></div>
+<div class="codebox"><div class="codehead"><span>Verify registered server and capabilities</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">openclaw mcp list
+openclaw mcp probe whale-options-demo</code></pre></div>
+<div class="codebox"><div class="codehead"><span>Observed verification (excerpt)</span><button type="button" class="copy">Copy</button></div><pre><code class="language-text">OpenClaw-managed MCP servers:
+- open-brain
+- whale-options-demo
+
+whale-options-demo: 13 tools, Codex approval auto
+i tools have no safety annotations; calls will require interactive approval</code></pre></div>
+<p>OpenClaw required interactive approval for tools without safety annotations despite the displayed approval setting. Do not disable these approvals merely to avoid prompts.</p>
+<div class="tablewrap"><table><thead><tr><th>Tool group</th><th>Allowlisted tools</th></tr></thead><tbody>
+<tr><td>Health</td><td><code>whale_status</code></td></tr><tr><td>Event exploration</td><td><code>whale_recent</code>, <code>whale_top</code>, <code>whale_event</code></td></tr><tr><td>Flow</td><td><code>whale_flow_series</code>, <code>whale_net_flow</code>, <code>whale_bars</code></td></tr><tr><td>Analytics</td><td><code>whale_gex</code>, <code>whale_gex_heatmap</code>, <code>whale_oi_deltas</code>, <code>whale_max_pain</code>, <code>whale_iv_rank</code></td></tr><tr><td>Audit</td><td><code>whale_audit</code></td></tr></tbody></table></div>
+<p>Excluded from the 16 tools exposed by the installed server: <code>whale_rules</code> (mutating), <code>whale_replay</code>, and <code>whale_short_volume</code>. An allowed tool can still be missing input data; a tool count does not prove market coverage.</p>
+<h3>Suggested first prompt</h3>
+<div class="codebox"><div class="codehead"><span>OpenClaw chat test</span><button type="button" class="copy">Copy</button></div><pre><code class="language-text">Use the whale-options-demo MCP server. Call whale_status first.
+Confirm the underlying, session date, heartbeat and configured source.
+This is a synthetic SPY demo; label every result DEMO / SIMULATED.
+Summarize the latest 15 completed one-minute buckets using signed call
+and put premium, net premium, directional delta, classified/unclassified
+print counts, coverage and timestamps. List the three largest sweeps with
+contract, size, premium and classification confidence. Distinguish unknown
+aggressor side from neutral flow. Report data-quality limitations, including
+baseline sessions, delta coverage and spot source. Do not infer opening
+intent or make trading recommendations from synthetic data.</code></pre></div>
+</section>
+<section id="evidence"><div class="eyebrow">SECTION 08</div><h2>Recorded end-to-end validation</h2>
+<p class="lead">These are selected figures from the user’s actual OpenClaw output. They establish that data traveled from the demo engine, through SQLite and MCP, into an agent response.</p>
+<div class="cards"><div class="card"><small>Engine heartbeat</small><b>~2,027 ms</b><small>Process/data pipeline activity, not market freshness.</small></div><div class="card"><small>Ingested ticks</small><b>10,661</b><small>10,629 counted; 11 cancels applied.</small></div><div class="card"><small>Emitted events</small><b>4,386</b><small>5,414 suppressed by engine filters.</small></div><div class="card"><small>Database size</small><b>16.72 MB</b><small>16,715,776 bytes at sample time.</small></div></div>
+<div class="tablewrap"><table><thead><tr><th>15-minute SPY synthetic window</th><th>Reported value</th></tr></thead><tbody><tr><td>Session</td><td>2026-12-18</td></tr><tr><td>Prints</td><td>2,263 (2,008 sided; 255 unsided)</td></tr><tr><td>Net premium</td><td>−$25,864,965</td></tr><tr><td>Directional delta</td><td>−639,601.52 share-equivalents</td></tr><tr><td>Spot observations</td><td>$643.56–$644.14 (embedded in simulated prints)</td></tr><tr><td>Baseline sessions</td><td>0 (cold start)</td></tr></tbody></table></div>
+<h3>Illustrative sweeps returned by the MCP agent</h3><div class="tablewrap"><table><thead><tr><th>Contract</th><th>Classification</th><th>Premium</th><th>Contracts</th></tr></thead><tbody><tr><td><code>SPY270115C00550000</code></td><td>Sell sweep (synthetic)</td><td>$9,438,863</td><td>994</td></tr><tr><td><code>SPY261225P00710000</code></td><td>Sell sweep (synthetic)</td><td>$6,177,423</td><td>952</td></tr><tr><td><code>SPY270115C00580000</code></td><td>Buy sweep (synthetic)</td><td>$5,173,592</td><td>776</td></tr></tbody></table></div>
+<div class="callout warn"><strong>Interpretation correction:</strong> the original agent described the process as “live” and suggested opening flow and a bearish skew driven by puts. The process heartbeat establishes only that the engine is active. Net premium alone cannot establish which component drove it; vol/OI cannot establish opening intent. Unsided prints are unknown, not neutral. The holiday-dated synthetic contracts and simulated spots reinforce why this is a test tape, not a live recommendation.</div>
+</section>
+<section id="operations"><div class="eyebrow">SECTION 09</div><h2>Operations and recovery</h2>
+<h3>Daily health check</h3>
+<div class="codebox"><div class="codehead"><span>Check both services and OpenClaw</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">launchctl print gui/$(id -u)/com.local.whale-options | grep &#x27;state =&#x27;
+launchctl print gui/$(id -u)/com.local.whale-options-mcp | grep &#x27;state =&#x27;
+
+lsof -nP -iTCP:8787 -sTCP:LISTEN
+lsof -nP -iTCP:8788 -sTCP:LISTEN
+openclaw mcp probe whale-options-demo</code></pre></div>
+<h3>Start or stop a loaded user job (no sudo)</h3>
+<div class="codebox"><div class="codehead"><span>Service control — choose the commands you need</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash"># Start:
+launchctl kickstart gui/$(id -u)/com.local.whale-options
+launchctl kickstart gui/$(id -u)/com.local.whale-options-mcp
+
+# Stop the engine (leave MCP available to query the demo recording):
+launchctl kill SIGTERM gui/$(id -u)/com.local.whale-options
+
+# Stop MCP when no longer required:
+launchctl kill SIGTERM gui/$(id -u)/com.local.whale-options-mcp</code></pre></div>
+<p>Use <code>kickstart -k</code> for an intentional restart of a loaded job; it kills an already running instance before restarting it. A stopped job remains registered. <code>bootout</code> unregisters it and requires <code>bootstrap</code> to register it again. Avoid <code>sudo launchctl</code> for this GUI user domain.</p><h3>If the service is no longer registered</h3>
+<div class="codebox"><div class="codehead"><span>Restore registration when necessary</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash"># Only for a missing/unregistered job:
+launchctl bootstrap gui/$(id -u) \
+  ~/Library/LaunchAgents/com.local.whale-options.plist
+launchctl bootstrap gui/$(id -u) \
+  ~/Library/LaunchAgents/com.local.whale-options-mcp.plist
+
+# Engine RunAtLoad is false; start it explicitly:
+launchctl kickstart gui/$(id -u)/com.local.whale-options</code></pre></div>
+<h3>Troubleshooting</h3><div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Remediation</th></tr></thead><tbody><tr><td>Connection refused on 8787</td><td>Check engine launchctl state, logs and listener. Restart if loaded/stopped.</td></tr><tr><td>Connection refused on 8788</td><td>Check MCP agent logs and listener; start MCP independently.</td></tr><tr><td><code>EADDRINUSE</code> / port in use</td><td>Use <code>lsof</code> above. Stop duplicate foreground process/agent deliberately; don’t kill unknown processes.</td></tr><tr><td>Probe gives 13 tools with approval warning</td><td>Expected. Approve appropriately; retain allowlist and review permissions.</td></tr><tr><td><code>no underlyings match the filter</code></td><td>This occurred for QQQ in the Dec 18 synthetic baseline. For optional QQQ, confirm the source definition, a successful rebuild, the loaded agent’s demo config containing SPY and QQQ, and fresh ingestion as described in <a href="#qqq-synthetic">Section 03A</a>. A startup universe label alone does not prove QQQ prints. Otherwise retain the historical SPY-only demo.</td></tr><tr><td>Flow unavailable / no completed buckets</td><td>Check engine and source, confirm correct DB path, wait for completed buckets. Do not assume zero flow.</td></tr><tr><td>DB appears not to advance</td><td>Ensure MCP and engine share <code>data/synthetic-spy-launchagent.db</code>; inspect latest timestamps, not just heartbeat.</td></tr><tr><td>Stale quote or Greeks rejection</td><td>Repeat in active trading hours; keep existing freshness gates. No auto-execution.</td></tr><tr><td>LaunchAgent plist error</td><td>Use <code>plutil -lint</code> and <code>plutil -p</code>; verify absolute program/working paths and writable log dirs. Re-register only after intentional config changes.</td></tr></tbody></table></div>
+<div class="codebox"><div class="codehead"><span>Logs and storage</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">cd ~/Trading/whale-options
+tail -n 80 logs/whale.stderr.log
+tail -n 80 logs/mcp.stderr.log
+tail -n 40 logs/whale.stdout.log
+tail -n 40 logs/mcp.stdout.log
+du -h data/synthetic-spy-launchagent.db
+df -h .</code></pre></div>
+<p>Monitor disk and log growth during long demo runs. For backups or migration, stop writers and use a SQLite-consistent backup procedure; do not copy a changing database file as a guaranteed consistent snapshot. Keep demo and future live recordings separate.</p>
+</section>
+<section id="quality"><div class="eyebrow">SECTION 10</div><h2>Data governance and risk controls</h2>
+<ul><li><strong>Provenance:</strong> explicitly label synthetic, replay/recorded, delayed, or verified real-time data. A running engine or MCP response is not evidence of live market data.</li><li><strong>Completeness:</strong> distinguish full tape from filtered event stream; show session date, timestamps and coverage. Missing buckets may indicate inactivity or feed gaps.</li><li><strong>Classification:</strong> call and put premium are signed by aggressor side versus NBBO; net premium is call net minus put net. Separate signed components and unknown/unsided counts. Spread legs and various sale conditions may be excluded from signed series.</li><li><strong>Delta:</strong> session-wide derivation coverage must be labeled as such. Black–Scholes inferred deltas differ from observed chain Greeks; missing deltas are excluded, not guessed.</li><li><strong>Cancels:</strong> the REST series notes that cancels are counted and already aggregated prints are not retracted, even though engine status tracks cancels applied.</li><li><strong>Spot:</strong> observations attached to option prints are not official equity OHLC bars.</li><li><strong>Cold start:</strong> zero baseline sessions means volume-vs-baseline unavailable. Scores are heuristic, not certainties. A sweep is not proof of opening, closing or institution identity.</li><li><strong>Scanner:</strong> preserve all existing qualification, risk and freshness checks. The scanner context aggregates captured expiries; it is not an expiry-specific signal. No automated order placements.</li><li><strong>Privacy:</strong> do not put Tastytrade tokens in launch plists, terminal transcripts or this document. Validate broker data entitlements and redistribution terms before moving live data to cloud services.</li></ul>
+<div class="callout"><strong>Operating principle:</strong> execution quality over the outcome of any single trade. Keep Whale flow as supplementary context until its provenance, coverage and reliability are independently validated.</div>
+<p>For the proposed dedicated OpenClaw trading-intelligence agent, retain the Whale read-only allowlist and existing OpenBrain journal separately. The dedicated agent, unattended monitoring, alerts and direct ChatGPT connection are future work, not completed today.</p>
+</section>
+<section id="monday"><div class="eyebrow">SECTION 11</div><h2>Monday’s QQQ / Tastytrade test</h2>
+<p class="lead">Target: Monday, December 21, 2026, around 6:40 AM Pacific (9:40 AM Eastern), subject to actual market session hours.</p>
+<h3>What Friday’s test established</h3><p>The installed Tastytrade SDK provides Quote, Trade, TimeAndSale and Greeks models. In particular, TimeAndSale has trade index, timestamps, bid/ask, aggressor side, spread-leg, type, event flags and sale conditions. Model availability does not prove server entitlement or live per-print delivery.</p>
+<div class="codebox"><div class="codehead"><span>SDK field introspection</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">/opt/homebrew/bin/python - &lt;&lt;&#x27;PY&#x27;
+from importlib.metadata import version
+import tastytrade.dxfeed as dx
+print(&quot;Tastytrade:&quot;, version(&quot;tastytrade&quot;))
+for name in [&quot;Trade&quot;, &quot;TimeAndSale&quot;, &quot;Quote&quot;, &quot;Greeks&quot;]:
+    cls = getattr(dx, name, None)
+    print(f&quot;\n{name}: {&#x27;AVAILABLE&#x27; if cls else &#x27;UNAVAILABLE&#x27;}&quot;)
+    if cls:
+        print(&quot;, &quot;.join(getattr(cls, &quot;model_fields&quot;, {}).keys()))
+PY</code></pre></div>
+<div class="tablewrap"><table><thead><tr><th>Friday probe (22:58 ET)</th><th>Events</th><th>Fresh ≤10s</th><th>Outcome</th></tr></thead><tbody><tr><td>Quote</td><td>4</td><td>0</td><td>4 unknown timestamps</td></tr><tr><td>Trade</td><td>4</td><td>0</td><td>4 stale/future classification</td></tr><tr><td>TimeAndSale</td><td>0</td><td>0</td><td>No data; inconclusive outside regular hours</td></tr></tbody></table></div><p>The Friday reference was $679.26 (freshness unverified); the probe selected four near-ATM QQQ streamer symbols. It was not a test of live session throughput.</p><h3>Run Monday</h3><p>Load the same credentials used for the existing scanner without printing them. The probe reads <code>TASTYTRADE_CLIENT_SECRET</code> / <code>TASTYTRADE_REFRESH_TOKEN</code> or <code>TT_SECRET</code> / <code>TT_REFRESH</code>. It is read-only and does not submit orders or persist market data.</p>
+<div class="codebox"><div class="codehead"><span>Primary Monday test</span><button type="button" class="copy">Copy</button></div><pre><code class="language-bash">cd ~/Trading/whale-options
+/opt/homebrew/bin/python tt_flow_probe.py \
+  --symbol QQQ \
+  --seconds 60</code></pre></div>
+<p>The 60-second duration applies independently to Quote, Trade, and TimeAndSale, so allow at least three minutes plus setup and timeout overhead. Paste the complete summary (no credentials). Optionally compare liquid SPY contracts using <code>--symbol SPY --seconds 60</code>.</p>
+<div class="tablewrap"><table><thead><tr><th>Result</th><th>Next step</th></tr></thead><tbody><tr><td>Fresh TimeAndSale with multiple distinct indices</td><td>Investigate a native adapter. Validate coverage, trade identity, corrections/cancels, NBBO/side, sequence and exchange fields, timestamp units, subscription scope, reconnection and throughput. Cross-check coverage against an entitled reference before use.</td></tr><tr><td>Fresh Trade but no TimeAndSale</td><td>Do not treat snapshots as the complete tape. Confirm support/entitlements with Tastytrade; evaluate a supported feed such as Tradier if necessary.</td></tr><tr><td>No fresh stream data</td><td>Check market session, account entitlements, credential/session status, symbol selection and subscription response. Do not enable live flow.</td></tr></tbody></table></div>
+<h3>Target configuration once real QQQ coverage is validated</h3>
+<div class="codebox"><div class="codehead"><span>Future live universe fragment — does not select or implement a live feed</span><button type="button" class="copy">Copy</button></div><pre><code class="language-json">&quot;universe&quot;: {
+  &quot;underlyings&quot;: [&quot;QQQ&quot;, &quot;SPY&quot;]
+}</code></pre></div>
+<p>QQQ is the primary scanner underlying; SPY is broader market context. The December 18 synthetic baseline did not include QQQ. The <a href="#qqq-synthetic">optional synthetic QQQ procedure</a> only enables a simulation, not real-data acquisition. This universe fragment can also be used with that synthetic demo; listing QQQ and SPY does not make a feed live. The live Tastytrade adapter remains unimplemented and is a separate future milestone; this documentation update does not implement or validate it. If/when a live source is supported, configure the new feed, use a separate live DB, align both LaunchAgents to it and verify the source before selecting live mode. If the existing MCP URL is preserved, the OpenClaw registry may be reused after verification. Never mix demo and live data in the same database.</p>
+<h3>Acceptance checklist</h3><ul class="checklist">
+<li><input type="checkbox" aria-label="Run probe"> Run QQQ probe during active trading and review freshness.</li>
+<li><input type="checkbox" aria-label="Assess data"> Establish per-print coverage and permitted use; do not equate snapshots with full flow.</li>
+<li><input type="checkbox" aria-label="Adapter"> Implement and test adapter or choose supported, entitled data provider.</li>
+<li><input type="checkbox" aria-label="Separate database"> Create distinct live configuration and database; verify both service arguments.</li>
+<li><input type="checkbox" aria-label="Quality gates"> Validate source, session timestamps, QQQ/SPY coverage and classifications.</li>
+<li><input type="checkbox" aria-label="Read only"> Re-test scanner live-context and OpenClaw read-only tool calls without changing trading rules.</li>
+</ul><p class="foot">Checklist is for local review; checkmarks are not persisted after the file is closed.</p>
+</section>
+<section id="appendix"><div class="eyebrow">SECTION 12</div><h2>Source files and references</h2>
+<p class="lead">The two helpers below are included verbatim from the working copies created today, for offline recovery. The scanner’s full local source was not re-exported; the merge pattern is in Section 05.</p>
+<details><summary>whale_flow.py — REST flow context helper (current edited revision)</summary>
+<div class="codebox"><div class="codehead"><span>whale_flow.py</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;Read-only Whale Options flow context for the Tastytrade scanner.
+
+Python 3.10+, standard library only. Never submits orders or changes scanner
+qualification, sizing, stops, or ranking. Mode labels are operator supplied;
+verify Whale&#x27;s feed and database at startup before using the live mode.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+from datetime import datetime, timezone
+from urllib.parse import urlencode
+from urllib.request import urlopen
+from zoneinfo import ZoneInfo
+
+BASE_URL = &quot;http://127.0.0.1:8787&quot;
+ET = ZoneInfo(&quot;America/New_York&quot;)
+
+
+def finite(value):
+    if isinstance(value, bool):
+        raise ValueError(&quot;Boolean instead of number&quot;)
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(&quot;Nonfinite flow value&quot;)
+    return result
+
+
+def summarize_flow(payload, symbol, mode, minutes=15, now=None):
+    &quot;&quot;&quot;Use closed minute buckets; do not treat missing data as neutral flow.&quot;&quot;&quot;
+    if mode not in (&quot;demo&quot;, &quot;live&quot;) or not 1 &lt;= minutes &lt;= 60:
+        raise ValueError(&quot;Invalid mode/window&quot;)
+    if now is None:
+        now = datetime.now(timezone.utc)
+    if not now.tzinfo:
+        raise ValueError(&quot;Timezone-aware timestamp required&quot;)
+    # REST wraps the series; MCP and older examples may return it directly.
+    if not isinstance(payload, dict):
+        raise ValueError(&quot;Invalid flow response&quot;)
+    if &quot;series&quot; in payload:
+        payload = payload[&quot;series&quot;]
+        if not isinstance(payload, dict):
+            raise ValueError(&quot;Missing or invalid series (no data)&quot;)
+    if payload.get(&quot;underlying&quot;) != symbol:
+        raise ValueError(&quot;Underlying mismatch&quot;)
+    session = payload.get(&quot;sessionDate&quot;)
+    if not isinstance(session, str):
+        raise ValueError(&quot;Missing session date&quot;)
+    datetime.strptime(session, &quot;%Y-%m-%d&quot;)
+    if mode == &quot;live&quot; and session != now.astimezone(ET).date().isoformat():
+        raise ValueError(&quot;Not today&#x27;s Eastern trading session&quot;)
+    bucket_ms = finite(payload[&quot;bucketMs&quot;])
+    if bucket_ms != 60000:
+        raise ValueError(&quot;Expected one-minute flow buckets&quot;)
+    by_ts = {}
+    for row in payload[&quot;buckets&quot;]:
+        ts = finite(row[&quot;ts&quot;])
+        if ts &lt;= 0 or ts % bucket_ms != 0 or ts in by_ts:
+            raise ValueError(&quot;Invalid or duplicate bucket timestamp&quot;)
+        by_ts[ts] = row
+    if not by_ts:
+        raise ValueError(&quot;No flow buckets&quot;)
+    if mode == &quot;live&quot;:
+        anchor = math.floor(now.timestamp() * 1000 / bucket_ms) * bucket_ms
+        if max(by_ts) &gt; anchor:
+            raise ValueError(&quot;Future-dated flow&quot;)
+    else:
+        # Demo timestamps can be historical or simulated; never assert live freshness.
+        anchor = max(by_ts)
+    rows = [(ts, row) for ts, row in sorted(by_ts.items())
+            if anchor - minutes * bucket_ms &lt;= ts &lt; anchor]
+    if not rows:
+        raise ValueError(&quot;No completed buckets in requested window; allow at least two minute buckets to accumulate in demo mode&quot;)
+    newest_end = rows[-1][0] + bucket_ms
+    if mode == &quot;live&quot; and now.timestamp() * 1000 - newest_end &gt; 120000:
+        raise ValueError(&quot;Latest completed bucket is stale (&gt;120 s)&quot;)
+    totals = {k: sum(finite(row[k]) for _, row in rows)
+              for k in (&quot;callNet&quot;, &quot;putNet&quot;, &quot;netPremium&quot;, &quot;directionalDelta&quot;,
+                        &quot;prints&quot;, &quot;sided&quot;, &quot;unsided&quot;, &quot;cancels&quot;)}
+    if any(finite(row[k]) &lt; 0 for _, row in rows
+           for k in (&quot;prints&quot;, &quot;sided&quot;, &quot;unsided&quot;, &quot;cancels&quot;)):
+        raise ValueError(&quot;Invalid negative print counts&quot;)
+    if totals[&quot;sided&quot;] &lt;= 0:
+        raise ValueError(&quot;No classified buy/sell prints in window&quot;)
+    return dict(totals, symbol=symbol, session=session, mode=mode,
+                minutes=minutes, buckets=len(rows),
+                start=datetime.fromtimestamp((anchor - minutes * bucket_ms) / 1000, ET).isoformat(timespec=&quot;minutes&quot;),
+                end=datetime.fromtimestamp(anchor / 1000, ET).isoformat(timespec=&quot;minutes&quot;),
+                latest_bucket_end=datetime.fromtimestamp(newest_end / 1000, ET).isoformat(timespec=&quot;minutes&quot;),
+                note=payload.get(&quot;note&quot;, &quot;&quot;), delta_source=payload.get(&quot;deltaSource&quot;, &quot;&quot;))
+
+
+def get_flow_context(symbol, mode=&quot;live&quot;, minutes=15):
+    symbol = symbol.upper()
+    if not re.fullmatch(r&quot;[A-Z0-9.]{1,12}&quot;, symbol):
+        raise ValueError(&quot;Invalid ticker&quot;)
+    if mode not in (&quot;demo&quot;, &quot;live&quot;):
+        raise ValueError(&quot;Invalid mode&quot;)
+    now = datetime.now(timezone.utc)
+    query = urlencode({&quot;session&quot;: now.astimezone(ET).date().isoformat()}) if mode == &quot;live&quot; else &quot;&quot;
+    url = f&quot;{BASE_URL}/api/flow/{symbol}/series&quot; + (f&quot;?{query}&quot; if query else &quot;&quot;)
+    with urlopen(url, timeout=3) as response:
+        payload = json.load(response)
+    return summarize_flow(payload, symbol, mode, minutes, now)
+
+
+def print_flow_context(symbol, mode=&quot;live&quot;, minutes=15):
+    prefix = &quot;DEMO ONLY (synthetic)&quot; if mode == &quot;demo&quot; else &quot;Configured live feed (operator-verified source)&quot;
+    print(f&quot;\nWhale Options | {symbol} | {prefix} | context only&quot;)
+    try:
+        f = get_flow_context(symbol, mode, minutes)
+        print(f&quot;  {f[&#x27;start&#x27;]} to {f[&#x27;end&#x27;]} ET | {f[&#x27;buckets&#x27;]}/{minutes} completed minute buckets&quot;)
+        print(f&quot;  Latest bucket ends: {f[&#x27;latest_bucket_end&#x27;]} ET&quot;)
+        print(f&quot;  Signed call premium: ${f[&#x27;callNet&#x27;]:+,.0f}&quot;)
+        print(f&quot;  Signed put premium:  ${f[&#x27;putNet&#x27;]:+,.0f}&quot;)
+        print(f&quot;  Net premium:         ${f[&#x27;netPremium&#x27;]:+,.0f} (calls minus puts)&quot;)
+        print(f&quot;  Directional delta:   {f[&#x27;directionalDelta&#x27;]:+,.0f} share-equivalents&quot;)
+        print(f&quot;  Sided / unsided / cancelled: {f[&#x27;sided&#x27;]:g} / {f[&#x27;unsided&#x27;]:g} / {f[&#x27;cancels&#x27;]:g}&quot;)
+        print(&quot;  All captured expiries; not expiry-specific and not an entry signal.&quot;)
+        if f[&quot;buckets&quot;] &lt; minutes:
+            print(&quot;  Partial minute coverage: missing buckets may reflect inactivity or feed gaps.&quot;)
+        if f[&quot;delta_source&quot;]:
+            print(&quot;  Session-wide delta coverage:&quot;, f[&quot;delta_source&quot;])
+        if f[&quot;note&quot;]:
+            print(&quot;  Feed notes:&quot;, f[&quot;note&quot;])
+    except Exception as exc:
+        # Context-only failure; retain existing scanner logic and candidates.
+        print(f&quot;  UNAVAILABLE: {type(exc).__name__}: {str(exc)[:180]}&quot;)
+        print(&quot;  No flow inference. Existing scanner results are unchanged.&quot;)
+        return False
+    return True
+
+
+if __name__ == &quot;__main__&quot;:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&quot;symbol&quot;, nargs=&quot;?&quot;, default=&quot;QQQ&quot;)
+    parser.add_argument(&quot;--mode&quot;, choices=(&quot;demo&quot;, &quot;live&quot;), default=&quot;demo&quot;)
+    parser.add_argument(&quot;--minutes&quot;, type=int, choices=range(1, 61), default=15)
+    args = parser.parse_args()
+    raise SystemExit(0 if print_flow_context(args.symbol, args.mode, args.minutes) else 1)</code></pre></div>
+</details>
+<details><summary>tt_flow_probe.py — Tastytrade streaming diagnostic</summary>
+<div class="codebox"><div class="codehead"><span>tt_flow_probe.py</span><button type="button" class="copy">Copy</button></div><pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;Read-only Tastytrade streaming diagnostic (Python 3.11+).
+Tests Quote, Trade and TimeAndSale independently on liquid QQQ/SPY option
+contracts. Does not submit orders, inspect positions, or persist market data.
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import argparse
+import asyncio
+import math
+import os
+from collections import Counter
+from datetime import datetime, timezone
+from importlib.metadata import version
+from zoneinfo import ZoneInfo
+
+from tastytrade import Session, DXLinkStreamer
+from tastytrade.dxfeed import Quote, Trade, TimeAndSale
+from tastytrade.instruments import NestedOptionChain
+from tastytrade.market_data import get_market_data
+from tastytrade.order import InstrumentType
+
+ET = ZoneInfo(&quot;America/New_York&quot;)
+
+
+def epoch_seconds(value):
+    try:
+        value = float(value)
+        if not math.isfinite(value) or value &lt;= 0:
+            return None
+        return value / 1000 if value &gt; 10_000_000_000 else value
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
+def choose_contracts(chains, symbol, spot, today):
+    choices = []
+    for chain in chains:
+        if chain.root_symbol != symbol or chain.shares_per_contract != 100:
+            continue
+        for exp in chain.expirations:
+            if (str(exp.settlement_type).upper() == &quot;PM&quot;
+                    and exp.expiration_date &gt;= today and exp.strikes):
+                choices.append(exp)
+    if not choices:
+        raise ValueError(&quot;No standard PM option expiration found&quot;)
+    exp = min(choices, key=lambda e: e.expiration_date)
+    strikes = sorted(exp.strikes, key=lambda s: abs(float(s.strike_price) - spot))[:2]
+    symbols = list(dict.fromkeys(
+        stream for s in strikes
+        for stream in (s.call_streamer_symbol, s.put_streamer_symbol)
+        if stream
+    ))
+    if not symbols:
+        raise ValueError(&quot;No option streamer symbols found&quot;)
+    return exp.expiration_date, symbols
+
+
+async def probe(session, event_cls, symbols, duration):
+    name = event_cls.__name__
+    count, fresh, unknown, stale, samples = 0, 0, 0, 0, 0
+    exchanges = Counter()
+    unique = set()
+    unique_indices = set()
+    snapshot_count = 0
+    print(f&quot;\n=== {name}: independent {duration}s probe ===&quot;, flush=True)
+    try:
+        async with asyncio.timeout(duration + 20):
+            async with DXLinkStreamer(session) as stream:
+                await asyncio.wait_for(stream.subscribe(event_cls, symbols), 12)
+                print(&quot;Subscription request sent (not a server-data guarantee).&quot;, flush=True)
+                deadline = asyncio.get_running_loop().time() + duration
+                while (remaining := deadline - asyncio.get_running_loop().time()) &gt; 0:
+                    try:
+                        evt = await asyncio.wait_for(stream.get_event(event_cls), remaining)
+                    except TimeoutError:
+                        break
+                    if evt.event_symbol not in symbols:
+                        continue
+                    count += 1
+                    if event_cls is Quote:
+                        stamps = [epoch_seconds(getattr(evt, k, None)) for k in (&quot;bid_time&quot;, &quot;ask_time&quot;)]
+                        ts = min(stamps) if None not in stamps else None
+                    else:
+                        ts = epoch_seconds(getattr(evt, &quot;time&quot;, None))
+                    received = datetime.now(timezone.utc).timestamp()
+                    age = received - ts if ts is not None else None
+                    if age is None:
+                        unknown += 1
+                    elif -2 &lt;= age &lt;= 10:
+                        fresh += 1
+                    else:
+                        stale += 1
+                    exchange = getattr(evt, &quot;exchange_code&quot;, None)
+                    if exchange not in (None, &quot;&quot;, &quot;\x00&quot;):
+                        exchanges[str(exchange)] += 1
+                    seq = getattr(evt, &quot;sequence&quot;, None)
+                    idx = getattr(evt, &quot;index&quot;, None)
+                    if ts is not None and seq is not None:
+                        unique.add((evt.event_symbol, ts, seq, idx))
+                    if event_cls is TimeAndSale and idx is not None:
+                        unique_indices.add((evt.event_symbol, idx))
+                        if getattr(evt, &quot;event_flags&quot;, 0):
+                            snapshot_count += 1
+                    if samples &lt; 4:
+                        samples += 1
+                        fields = [&quot;event_symbol&quot;, &quot;time&quot;, &quot;sequence&quot;, &quot;exchange_code&quot;,
+                                  &quot;price&quot;, &quot;size&quot;, &quot;bid_price&quot;, &quot;ask_price&quot;,
+                                  &quot;aggressor_side&quot;, &quot;spread_leg&quot;, &quot;valid_tick&quot;,
+                                  &quot;type&quot;, &quot;exchange_sale_conditions&quot;, &quot;index&quot;, &quot;event_flags&quot;,
+                                  &quot;day_volume&quot;]
+                        parts = [f&quot;{k}={str(getattr(evt,k))[:100]!r}&quot; for k in fields
+                                 if hasattr(evt, k)]
+                        print(&quot;  &quot; + &quot; &quot;.join(parts))
+    except Exception as exc:
+        # Avoid exposing authorization headers or URLs in exception messages.
+        print(f&quot;Probe ended with {type(exc).__name__}; no credentials or raw exception printed.&quot;)
+    print(f&quot;{name} events={count}, fresh&lt;=10s={fresh}, stale/future={stale}, unknown_time={unknown}, &quot;
+          f&quot;distinct_time_sequence_index={len(unique)}, distinct_trade_indices={len(unique_indices)}&quot;)
+    if exchanges:
+        print(f&quot;Exchanges: {dict(exchanges)}&quot;)
+    if event_cls is TimeAndSale:
+        print(f&quot;TimeAndSale events with nonzero event flags: {snapshot_count}&quot;)
+    if count == 0:
+        print(&quot;No data received. A timeout alone does not establish lack of support.&quot;)
+    return count, fresh
+
+
+async def main(args):
+    secret = os.getenv(&quot;TASTYTRADE_CLIENT_SECRET&quot;) or os.getenv(&quot;TT_SECRET&quot;)
+    token = os.getenv(&quot;TASTYTRADE_REFRESH_TOKEN&quot;) or os.getenv(&quot;TT_REFRESH&quot;)
+    if not secret or not token:
+        raise SystemExit(&quot;Load the same Tastytrade credentials used by iron_condor_scanner.py first.&quot;)
+    session = Session(secret, token)
+    print(f&quot;Tastytrade SDK {version(&#x27;tastytrade&#x27;)}; READ-ONLY diagnostic&quot;)
+    print(f&quot;Current Eastern time: {datetime.now(ET).isoformat(timespec=&#x27;seconds&#x27;)}&quot;)
+    try:
+        spot_data = await asyncio.wait_for(get_market_data(session, args.symbol, InstrumentType.EQUITY), 15)
+        spots = []
+        for key in (&quot;last&quot;, &quot;mark&quot;, &quot;close&quot;):
+            try:
+                x = float(getattr(spot_data, key, None))
+                if math.isfinite(x) and x &gt; 0:
+                    spots.append(x)
+            except (ValueError, TypeError, OverflowError):
+                pass
+        if not spots:
+            raise ValueError(&quot;No underlying reference&quot;)
+        chains = await asyncio.wait_for(NestedOptionChain.get(session, args.symbol), 30)
+        expiry, symbols = choose_contracts(chains, args.symbol, spots[0], datetime.now(ET).date())
+    except Exception as exc:
+        print(f&quot;Option discovery failed ({type(exc).__name__}); no sensitive exception details printed.&quot;)
+        return 1
+    print(f&quot;Reference price (freshness unverified): {spots[0]:.2f}&quot;)
+    print(f&quot;Expiry {expiry}; near-ATM streamer symbols: {&#x27;, &#x27;.join(symbols)}&quot;)
+    results = {}
+    for cls in (Quote, Trade, TimeAndSale):
+        results[cls.__name__] = await probe(session, cls, symbols, args.seconds)
+    print(&quot;\n=== Summary ===&quot;)
+    for name, (n, fresh) in results.items():
+        print(f&quot;{name:&lt;12} {n:&gt;5} events; {fresh:&gt;5} fresh&quot;)
+    print(&quot;Trade snapshots alone cannot establish per-print completeness. Even fresh TimeAndSale needs coverage validation.&quot;)
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&quot;--symbol&quot;, choices=(&quot;QQQ&quot;, &quot;SPY&quot;), default=&quot;QQQ&quot;)
+    parser.add_argument(&quot;--seconds&quot;, type=int, choices=range(10, 61), default=20)
+    args = parser.parse_args()
+    try:
+        raise SystemExit(asyncio.run(main(args)))
+    except KeyboardInterrupt:
+        raise SystemExit(130)</code></pre></div>
+</details>
+<h3>Project and operational references</h3><ul>
+<li><a href="https://github.com/LuxAlgo/whale-options">Whale Options source repository</a></li>
+<li><a href="https://github.com/LuxAlgo/whale-options/blob/main/docs/mcp.md">Whale Options MCP documentation</a></li>
+<li><a href="https://docs.openclaw.ai/tools/mcp">OpenClaw MCP tools documentation</a></li>
+<li><a href="https://docs.openclaw.ai/cli/mcp/registry">OpenClaw MCP registry CLI</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/secure-mcp-tunnels">OpenAI secure MCP tunnels</a> — separate future ChatGPT integration, not deployed.</li>
+</ul>
+<p class="foot">References are the project links discussed during setup, not a fresh check of upstream versions. The observed CLI output and recorded environment are the authoritative evidence for this day’s deployment. Plist templates and scanner integration pattern are reconstructed from the conversation; inspect the actual installed files before overwriting any configuration. The real Tastytrade market-data adapter and direct ChatGPT connection remain unverified/not implemented.</p>
+</section>
+<footer>Deployment record · December 18, 2026 · Documentation-only addition · December 21, 2026 · Operations Runbook · Technical reference. No credentials included. Optional QQQ procedure not executed by this documentation update.</footer></main></div>
+<script>
+document.querySelectorAll('.copy').forEach(button => button.addEventListener('click', async () => {
+  const value = button.closest('.codebox').querySelector('code').textContent;
+  let ok = false;
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(value); ok = true; } } catch(e) {}
+  if (!ok) {
+    const area = document.createElement('textarea'); area.value = value;
+    area.style.position='fixed'; area.style.opacity='0'; document.body.appendChild(area); area.select();
+    try { ok = document.execCommand('copy'); } catch(e) {} area.remove();
+  }
+  button.textContent = ok ? 'Copied' : 'Select text to copy';
+  setTimeout(()=>button.textContent='Copy',1800);
+}));
+</script></body></html>
