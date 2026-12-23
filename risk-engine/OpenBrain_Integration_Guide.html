@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OpenBrain | Enterprise MCP Memory Architecture</title>
+  <style>
+    body { font: 16px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #243447; background: #f4f7fa; margin: 0; }
+    main { max-width: 960px; margin: auto; padding: 40px 24px 60px; }
+    header { background: #102b40; color: white; padding: 36px 32px; border-radius: 14px; box-shadow: 0 10px 30px rgba(16,43,64,0.15); }
+    .eyebrow { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8rem; font-weight: 700; color: #38bdf8; display: block; margin-bottom: 8px; }
+    h1 { font-size: 2.3rem; line-height: 1.15; margin: 4px 0 12px; }
+    header p { margin: 0 0 14px; font-size: 1.15rem; color: #d0e2ec; max-width: 780px; }
+    header small { color: #8ba9bd; font-size: 0.85rem; }
+    h2 { color: #12665f; margin-top: 36px; border-bottom: 1px solid #d5e1e7; padding-bottom: 8px; font-size: 1.45rem; }
+    h3 { margin-bottom: 6px; font-size: 1.15rem; color: #102b40; }
+    section { background: white; padding: 12px 28px 28px; border-radius: 12px; margin: 20px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.04); border: 1px solid #e1e8ed; }
+    pre { background: #102b40; color: #e6f5f4; padding: 18px; border-radius: 8px; overflow: auto; font-size: 13px; line-height: 1.5; }
+    code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    td, th { text-align: left; padding: 12px 14px; border-bottom: 1px solid #d5e1e7; font-size: 0.92rem; }
+    th { background: #eaf2f3; color: #102b40; font-weight: 700; }
+    a { color: #12665f; text-decoration: none; font-weight: 500; }
+    a:hover { text-decoration: underline; }
+    nav { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px; padding: 4px 0; }
+    nav a { display: inline-block; padding: 6px 12px; border-radius: 6px; background: #e2ecf2; color: #102b40; font-size: 0.88rem; font-weight: 600; }
+    nav a:hover { background: #d0e0eb; text-decoration: none; }
+    aside { border-left: 4px solid #12665f; padding: 12px 18px; background: #f0f7f7; border-radius: 0 8px 8px 0; margin: 16px 0; }
+    aside.warn { border-left-color: #d49b38; background: #fff8e9; }
+    button { padding: 8px 14px; border: 1px solid #b4c8d0; background: white; border-radius: 6px; cursor: pointer; font-size: 0.88rem; font-weight: 600; color: #102b40; transition: background 0.15s; }
+    button:hover { background: #f0f4f7; }
+    .diagram { text-align: center; background: #eaf2f3; padding: 24px 20px; border-radius: 8px; margin: 16px 0; }
+    .diagram b { display: inline-block; background: white; border: 1px solid #b4c8d0; padding: 10px 14px; margin: 4px 8px; border-radius: 6px; font-size: 0.95rem; }
+    .muted { color: #526675; font-size: 0.88rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; }
+    .card h4 { margin: 0 0 8px; color: #102b40; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.88rem; color: #475569; line-height: 1.5; }
+    footer { color: #526675; font-size: 0.88rem; padding: 24px 4px 12px; border-top: 1px solid #d5e1e7; margin-top: 32px; display: flex; justify-content: space-between; align-items: center; }
+    @media (max-width: 700px) {
+      .grid { grid-template-columns: 1fr; }
+      header { padding: 24px 20px; }
+      section { padding: 8px 18px 20px; }
+      footer { flex-direction: column; gap: 12px; align-items: flex-start; }
+    }
+    @media print {
+      body { background: white; }
+      main { padding: 0; }
+      section { break-inside: auto; box-shadow: none; border: 1px solid #ccc; }
+      button, nav { display: none; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      header { background: white; color: #102b40; border: 1px solid #ccc; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">Enterprise Architecture · Model Context Protocol (MCP) · Cross-Platform AI State</span>
+  <h1>OpenBrain Integration Guide</h1>
+  <p>A unified, governed semantic memory layer serving ChatGPT, Claude, Gemini, and OpenClaw simultaneously.</p>
+  <small>Architecture Reference · December 2026</small>
+</header>
+
+<nav aria-label="Sections">
+  <a href="#architecture">01 / Architecture</a>
+  <a href="#setup">02 / Client Setup &amp; Auth</a>
+  <a href="#gemini">03 / Protocol Adaptation (Gemini)</a>
+  <a href="#test">04 / Verification &amp; Auditing</a>
+  <a href="#governance">05 / Security &amp; Risk Governance</a>
+</nav>
+
+<section id="architecture">
+  <h2>01 / Architecture and Operational Status</h2>
+  <div class="diagram">
+    <b>ChatGPT Enterprise</b>
+    <b>Claude</b>
+    <b>Google Gemini</b>
+    <b>OpenClaw Gateway</b>
+    <div style="margin: 8px 0; color: #12665f; font-weight: 700;">↓ HTTPS / Model Context Protocol (SSE / Streamable HTTP) ↓</div>
+    <b>OpenBrain Serverless MCP Gateway (Deno / Hono)</b>
+    <div style="margin: 8px 0; color: #12665f; font-weight: 700;">↓ Bearer Auth / PgVector Embeddings Pipeline ↓</div>
+    <b>PostgreSQL Knowledge Store (Supabase + OpenRouter Text Embeddings)</b>
+  </div>
+
+  <p>
+    The OpenBrain gateway decouples conversation memory from proprietary model ecosystems. Implemented as an edge-native microservice using Deno, Hono, the Model Context Protocol SDK, and Streamable HTTP Transport, it normalizes stateful memory operations across heterogeneous frontier LLMs.
+  </p>
+  
+  <p>
+    The MCP tool catalog exposes distinct functional boundaries:
+  </p>
+  <ul>
+    <li><code>search_thoughts</code>: Semantic similarity search utilizing pgvector distance metrics.</li>
+    <li><code>list_thoughts</code>: Chronological thought extraction with filter parameters by category or topic.</li>
+    <li><code>thought_stats</code>: Telemetry summaries including item counts, tag distributions, and active entities.</li>
+    <li><code>capture_thought</code>: Controlled state-mutation write path that generates embeddings and commits durable records.</li>
+  </ul>
+
+  <table>
+    <thead>
+      <tr><th>AI Client Surface</th><th>Integration Status</th><th>Transport &amp; Experience Mode</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>ChatGPT (Business / Enterprise)</strong></td><td><span style="color:#18583a; font-weight:700;">Verified Active</span></td><td>Streamable HTTP; cross-device synchronization (desktop &amp; mobile).</td></tr>
+      <tr><td><strong>Claude</strong></td><td><span style="color:#18583a; font-weight:700;">Verified Active</span></td><td>Custom remote MCP connector; zero duplicate storage required.</td></tr>
+      <tr><td><strong>Google Gemini</strong></td><td><span style="color:#18583a; font-weight:700;">Verified Active</span></td><td>Functional post-HTTP HEAD preflight normalization and connector onboarding.</td></tr>
+      <tr><td><strong>OpenClaw</strong></td><td><span style="color:#18583a; font-weight:700;">Verified Active</span></td><td>Headless agent integration for autonomous workflow continuity.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="setup">
+  <h2>02 / Client Connection Setup &amp; Ingress Authentication</h2>
+  <p>
+    The remote MCP endpoint is exposed as a unified gateway over TLS 1.3:
+  </p>
+  
+  <pre>POST https://&lt;organization-project&gt;.supabase.co/functions/v1/open-brain-mcp
+Content-Type: application/json
+Authorization: Bearer &lt;MCP_CLIENT_BEARER_TOKEN&gt;</pre>
+
+  <aside>
+    <strong>Authentication Best Practice:</strong> Primary authentication is strictly enforced via standard header-based bearer tokens (<code>Authorization: Bearer &lt;TOKEN&gt;</code>) or custom API key headers (<code>x-api-key: &lt;TOKEN&gt;</code>). The serverless function validates incoming tokens against managed environment secrets before executing any tool logic.
+    <br><br>
+    <em>Legacy Compatibility Note:</em> Certain restrictive mobile or legacy client UIs do not yet permit custom header entry in their connector dialogs. For those environments, URI-encoded parameter tokens (<code>?key=&lt;TOKEN&gt;</code>) are supported as an interoperability fallback, paired with strict web server access-log masking to prevent log persistence.
+  </aside>
+
+  <h3>Client Configuration Runbooks</h3>
+
+  <h4>ChatGPT (Enterprise / Business Workspace)</h4>
+  <p>Navigate to <em>Settings → Connected Apps / Custom Connectors</em>. Enter the remote MCP service URL and supply the bearer authentication credentials. Enable the connector within the active chat session.</p>
+
+  <h4>Anthropic Claude</h4>
+  <p>Open <em>Settings → Developer / Connectors</em>. Add a custom remote MCP connector with the gateway endpoint. The connector operates within the model context across standard chat sessions.</p>
+
+  <h4>Google Gemini</h4>
+  <p>Open <em>Settings → Connected Apps → Custom Apps</em>. Register the remote MCP URL. In new conversation sessions, invoke the integration by typing <code>@OpenBrain</code> and authorizing runtime tool execution permissions.</p>
+
+  <h4>OpenClaw</h4>
+  <p>Declare the endpoint in the local agent configuration under <code>tools.mcpServers</code> with environment-backed token secrets. The agent inherits read-only or read-write profiles deterministically.</p>
+</section>
+
+<section id="gemini">
+  <h2>03 / Protocol Adaptation &amp; Interoperability (Gemini Case Study)</h2>
+  <p>
+    While earlier clients negotiated Streamable HTTP connections directly, onboarding Google Gemini exposed subtle vendor differences in remote MCP discovery and connector validation.
+  </p>
+
+  <aside>
+    <strong>Engineering Credits &amp; Collaborative Diagnostics:</strong> Attribution to systematic endpoint telemetry. When Gemini’s connector setup produced an uninformative generic error (<em>“Verify the URL and try again”</em>), edge function access logs were correlated to diagnose the underlying HTTP transport sequence: Gemini pre-flighted the connector with unauthenticated discovery probes, followed by an HTTP <code>HEAD</code> request that the underlying server framework rejected with <code>405 Method Not Allowed</code>, followed by payload rejections on <code>415 Unsupported Media Type</code>.
+  </aside>
+
+  <h3>Implementation: Scoped Protocol Conformance Patch</h3>
+  <p>
+    Rather than disabling authentication or altering data schemas, a minimal protocol conformance handler was added to <code>index.ts</code>.
+  </p>
+
+  <p>1. Update CORS Preflight Method Allowlist:</p>
+  <pre>"Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS, DELETE",</pre>
+
+  <p>2. Intercept and Fulfill HTTP HEAD Endpoint Probes:</p>
+  <pre>// Support non-mutating HEAD requests for client validation
+if (c.req.method === "HEAD") {
+  return new Response(null, {
+    status: 200,
+    headers: corsHeaders,
+  });
+}</pre>
+
+  <div class="grid">
+    <div class="card">
+      <h4>Observed HTTP Sequence</h4>
+      <p>
+        <strong>401:</strong> Initial unauthenticated discovery challenge.<br>
+        <strong>405:</strong> HTTP HEAD method unhandled by router.<br>
+        <strong>415:</strong> Media-type negotiation mismatch on POST.<br>
+        <strong>200 / 202:</strong> Endpoint validation verified; connector accepted.
+      </p>
+    </div>
+    <div class="card">
+      <h4>Architecture Principle</h4>
+      <p>
+        <em>Compatibility without control erosion.</em> Never bypass authentication or weaken database constraints to satisfy client validation. Solve protocol edges with explicit, minimal, non-mutating handlers.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="test">
+  <h2>04 / Operational Verification &amp; Auditing Protocol</h2>
+  <p>
+    To verify that multi-client state is truly synchronized without relying on local client-side caches or conversational memory, execute the following standardized validation query:
+  </p>
+
+  <pre id="prompt">Query OpenBrain for the five most recent stored thoughts. Return their record IDs, timestamps, content, and retrieval status. Do not use conversational memory or cached session context.</pre>
+  <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('prompt').textContent).catch(()=>alert('Please select and copy manually.'))">Copy Standardized Verification Prompt</button>
+
+  <h3>Expected Behavioral Contract</h3>
+  <p>
+    Because <code>list_thoughts</code> selects formatted timestamps and metadata while excluding internal database sequential keys, a compliant response returns content and category tags without fabricating artificial database IDs.
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <h4>Verification Checklist</h4>
+      <p>
+        ✔ Gemini mobile and desktop query retrieval.<br>
+        ✔ Cross-client write validation (capture thought in Client A, retrieve in Client B).<br>
+        ✔ Regression testing of existing ChatGPT, Claude, and OpenClaw sessions.
+      </p>
+    </div>
+    <div class="card">
+      <h4>Observability Checklist</h4>
+      <p>
+        ✔ Edge Function invocation logs show expected <code>200 OK</code>.<br>
+        ✔ P95 latency remains &lt; 250ms on pgvector cosine similarity scans.<br>
+        ✔ Zero unauthenticated requests bypass the bearer evaluation layer.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="governance">
+  <h2>05 / Enterprise Security, Governance &amp; Threat Model</h2>
+  <p>
+    Deploying persistent context across third-party frontier AI models requires rigorous risk discipline. A shared memory plane must never become an ambient, unmonitored channel for data exfiltration or unintended state corruption.
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <h4>Principle of Least Privilege (PoLP)</h4>
+      <p>
+        Read tools (<code>search_thoughts</code>, <code>list_thoughts</code>, <code>thought_stats</code>) are architecturally separated from the state-mutating tool (<code>capture_thought</code>). In client environments that support tool-level permissions, read tools are auto-approved while write operations enforce interactive human confirmation.
+      </p>
+    </div>
+    <div class="card">
+      <h4>Credential &amp; Transport Hygiene</h4>
+      <p>
+        All communications require TLS 1.3 in transit. Bearer tokens are stored in managed secret stores (never hardcoded in source control). Edge gateways reject legacy HTTP or unauthenticated REST calls before invoking compute resources.
+      </p>
+    </div>
+    <div class="card">
+      <h4>Data Protection &amp; PII Scrubbing</h4>
+      <p>
+        Thought records undergo schema validation before embedding generation. Upstream embedding providers operate under zero-data-retention (ZDR) agreements. User-specific row-level security (RLS) guarantees complete tenant isolation within PostgreSQL.
+      </p>
+    </div>
+    <div class="card">
+      <h4>Observability &amp; Anomaly Detection</h4>
+      <p>
+        Edge logs capture client user-agent strings, invocation volume, and execution latencies. High-frequency queries or bulk extraction patterns trigger rate-limiting thresholds to protect against memory scraping and token exhaustion.
+      </p>
+    </div>
+  </div>
+
+  <aside class="warn">
+    <strong>Threat Model Summary:</strong> Primary attack vectors include token leakage via client transport logs, unauthorized context extraction via prompt injection, and memory poisoning via unconstrained write tools. Mitigations enforce header-based bearer auth, strict read/write permission segregation, database-level row isolation, and automated telemetry alerts on high-frequency extraction.
+  </aside>
+</section>
+
+<footer>
+  <span>OpenBrain Architecture Reference · Published for Technical Review</span>
+  <button type="button" onclick="window.print()">Print / Export PDF</button>
+</footer>
+
+</main>
+</body>
+</html>
